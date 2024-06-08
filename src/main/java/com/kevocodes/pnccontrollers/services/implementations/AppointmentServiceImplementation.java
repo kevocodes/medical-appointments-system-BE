@@ -1,5 +1,7 @@
 package com.kevocodes.pnccontrollers.services.implementations;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -58,4 +60,9 @@ public class AppointmentServiceImplementation implements AppointmentService{
         return repository.findAll();
     }
 
+    @Override
+    public List<Appointment> getAppointmentsByDate(LocalDateTime dateTime) {
+        // TODO Auto-generated method stub
+        return repository.findByAppointmentRequestDateTime(dateTime);
+    }
 }
