@@ -40,7 +40,7 @@ public class AppointmentController {
 
     @PostMapping("/create-appointment")
     public ResponseEntity<GeneralResponse> createAppointment(@RequestBody @Valid AppointmentDTO object){
-        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName(), false);
+        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
         object.setIdUser(user.getIdUser());
 
         appointmentService.createAppointment(modelMapper.map(object, Appointment.class));
@@ -57,7 +57,7 @@ public class AppointmentController {
 
     @GetMapping("/get-my-appointments")
     public ResponseEntity<GeneralResponse> getAppointmentsAsPatient(){
-        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName(), false);
+        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
 
         List<AppointmentXUserDTO> myAppointments =  appointmentService
             .readAppointmentXUserForPatient(user.getIdUser())
@@ -72,7 +72,7 @@ public class AppointmentController {
 
     @GetMapping("/get-my-appointments-request")
     public ResponseEntity<GeneralResponse> getAppointmentsRequestAsPatien(){
-        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName(), false);
+        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
 
         List<AppointmentDTO> myAppointments = appointmentService
             .readAllAppointmentsForPatient(user.getIdUser())
@@ -87,7 +87,7 @@ public class AppointmentController {
 
     @GetMapping("/clinic/schedule")
     public ResponseEntity<GeneralResponse> getAppointmentAsDoctor(@RequestParam LocalDate dateParam){
-        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName(), false);
+        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
 
         List<AppointmentXUserDTO> requestedAppointments = appointmentXUserService
             .readAllApointmentsForDoctors(user.getIdUser())
