@@ -7,5 +7,5 @@ import com.kevocodes.pnccontrollers.domain.entities.AppointmentXUser;
 
 public interface AppointmentXUserService {
     void create(AppointmentXUser aux);
-    List<AppointmentXUser> readAllApointmentsForDoctors(UUID id);
+    boolean readAllApointmentsForDoctors(UUID id);
 }

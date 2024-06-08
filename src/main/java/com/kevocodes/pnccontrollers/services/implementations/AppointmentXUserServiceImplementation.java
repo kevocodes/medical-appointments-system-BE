@@ -22,7 +22,7 @@ public class AppointmentXUserServiceImplementation implements AppointmentXUserSe
     }
 
     @Override
-    public List<AppointmentXUser> readAllApointmentsForDoctors(UUID id) {
-        return repository.findAllByDoctorId(id);
+    public boolean readAllApointmentsForDoctors(UUID id) {
+        return repository.findAllByDoctorId(id).isEmpty();
     }
 }

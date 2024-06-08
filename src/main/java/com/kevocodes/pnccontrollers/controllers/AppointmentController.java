@@ -4,9 +4,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.kevocodes.pnccontrollers.domain.dtos.AppointmentApprovalDTO;
+import com.kevocodes.pnccontrollers.domain.entities.AppointmentXUser;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -50,7 +54,7 @@ public class AppointmentController {
 
         return new GeneralResponse.Builder().build();
     }
-
+/*
     @GetMapping("/get-all-appointments")
     public ResponseEntity<GeneralResponse> getAllAppointments(){
 
@@ -87,19 +91,33 @@ public class AppointmentController {
             .data(myAppointments)
             .build();
     }
+*/
 
-    @GetMapping("/clinic/schedule")
-    public ResponseEntity<GeneralResponse> getAppointmentAsDoctor(@RequestParam LocalDate dateParam){
-        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
+    @PreAuthorize("hasAnyRole('ASSISTANT')")
+    @PostMapping("/approve")
+    public ResponseEntity<GeneralResponse> approveAppointment(@RequestBody @Valid AppointmentApprovalDTO obj) throws Exception {
+        obj.setStatus("Pendiente de ejecución");
 
-        List<AppointmentXUserDTO> requestedAppointments = appointmentXUserService
-            .readAllApointmentsForDoctors(user.getIdUser())
-            .stream()
-            .map(a -> modelMapper.map(a, AppointmentXUserDTO.class))
-            .toList();
-
-        return new GeneralResponse.Builder()
-            .data(requestedAppointments)
-            .build();
+        for(AppointmentXUserDTO array : obj.getAppointmentDetails()) {
+            User user = userService.findById(array.getIdUser());
+            boolean isDoctor = user.getRoles().stream().anyMatch(r -> r.getId().equals("DCTR"));
+            if (!isDoctor) return GeneralResponse.builder()
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .message("Uno de los usuarios no es un doctor")
+                    .build();
+        }
+        
+        for(AppointmentXUserDTO array : obj.getAppointmentDetails()) {
+            if (!appointmentXUserService.readAllApointmentsForDoctors(array.getIdUser()))
+                return GeneralResponse.builder()
+                        .status(HttpStatus.CONFLICT)
+                        .message("El doctor ya participa en una consulta")
+                        .build();
+        }
+        appointmentService.aproveAppointment(modelMapper.map(obj, Appointment.class));
+        return GeneralResponse.builder()
+                .status(HttpStatus.OK)
+                .message("Success")
+                .build();
     }
 }

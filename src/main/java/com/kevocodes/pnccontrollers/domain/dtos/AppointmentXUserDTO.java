@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 public class AppointmentXUserDTO {
 
     @JsonBackReference
-    private AppointmentRequestDTO appointment;
+    private AppointmentApprovalDTO appointment;
 
     //@JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private UUID idUser;
