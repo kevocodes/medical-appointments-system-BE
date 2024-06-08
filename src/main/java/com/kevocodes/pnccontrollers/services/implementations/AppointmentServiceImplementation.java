@@ -47,11 +47,6 @@ public class AppointmentServiceImplementation implements AppointmentService{
     }
 
     @Override
-    public List<AppointmentXUser> readAllApointmentsForDoctors(UUID doctorId) {
-        return repositoryAXU.findAllByDoctorId(doctorId);
-    }
-
-    @Override
     public void aproveAppointment(UUID appointmentId) throws ModelNotFoundException{
         Appointment appointment = repository.findById(appointmentId).orElseThrow(() -> new ModelNotFoundException("Appointment Cannot Be Found"));
         appointment.setApproved(true);

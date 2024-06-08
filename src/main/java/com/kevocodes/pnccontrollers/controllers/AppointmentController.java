@@ -1,5 +1,6 @@
 package com.kevocodes.pnccontrollers.controllers;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.modelmapper.ModelMapper;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.kevocodes.pnccontrollers.domain.dtos.AppointmentDTO;
@@ -17,6 +19,7 @@ import com.kevocodes.pnccontrollers.domain.dtos.GeneralResponse;
 import com.kevocodes.pnccontrollers.domain.entities.Appointment;
 import com.kevocodes.pnccontrollers.domain.entities.User;
 import com.kevocodes.pnccontrollers.services.AppointmentService;
+import com.kevocodes.pnccontrollers.services.AppointmentXUserService;
 import com.kevocodes.pnccontrollers.services.UserService;
 import com.kevocodes.pnccontrollers.utils.GetAuthenticatedUserNameHelper;
 
@@ -24,11 +27,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/appointment")
+@RequestMapping("/api")
 @RequiredArgsConstructor
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
+    private final AppointmentXUserService appointmentXUserService;
     private final UserService userService;
 
     @Qualifier("defaultMapper")
@@ -81,11 +85,11 @@ public class AppointmentController {
             .build();
     }
 
-    @GetMapping("/get-appointments-requested-doctor")
-    public ResponseEntity<GeneralResponse> getAppointmentAsDoctor(){
+    @GetMapping("/clinic/schedule")
+    public ResponseEntity<GeneralResponse> getAppointmentAsDoctor(@RequestParam LocalDate dateParam){
         User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName(), false);
 
-        List<AppointmentXUserDTO> requestedAppointments = appointmentService
+        List<AppointmentXUserDTO> requestedAppointments = appointmentXUserService
             .readAllApointmentsForDoctors(user.getIdUser())
             .stream()
             .map(a -> modelMapper.map(a, AppointmentXUserDTO.class))

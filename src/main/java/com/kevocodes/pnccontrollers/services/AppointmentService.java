@@ -11,7 +11,6 @@ public interface AppointmentService {
     void createAppointment(Appointment object);
     List<Appointment> readAllAppointmentsForPatient(UUID patiendId);
     List<AppointmentXUser> readAppointmentXUserForPatient(UUID patientId);
-    List<AppointmentXUser> readAllApointmentsForDoctors(UUID doctorId);
     void aproveAppointment(UUID appointmentId)throws Exception;
     List<Appointment> readAllAppointments();
 }

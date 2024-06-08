@@ -4,16 +4,25 @@ import com.kevocodes.pnccontrollers.domain.entities.AppointmentXUser;
 import com.kevocodes.pnccontrollers.repositories.AppointmentXUserRepository;
 import com.kevocodes.pnccontrollers.services.AppointmentXUserService;
 import lombok.RequiredArgsConstructor;
+
+import java.util.List;
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class AppointmentXUserServiceImplementation implements AppointmentXUserService {
 
-    private final AppointmentXUserRepository repo;
+    private final AppointmentXUserRepository repository;
 
     @Override
     public void create(AppointmentXUser aux) {
-        repo.save(aux);
+        repository.save(aux);
+    }
+
+    @Override
+    public List<AppointmentXUser> readAllApointmentsForDoctors(UUID id) {
+        return repository.findAllByDoctorId(id);
     }
 }
