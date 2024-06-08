@@ -2,7 +2,6 @@ package com.kevocodes.pnccontrollers.domain.dtos;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -18,40 +17,21 @@ import java.util.UUID;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AppointmentDTO {
+public class AppointmentRequestDTO {
     
     private UUID idAppointment;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private UUID idUser;
 
-    @NotNull
-    @NotEmpty
-    @NotBlank
     private String status;
+
+    private List<AppointmentXUserDTO> appointmentDetails = null;
 
     @NotNull
     @Length(min = 2, max = 9999)
     private String reason;
 
-    @JsonManagedReference
-    @NotNull
-    private List<AppointmentXUserDTO> appointmentDetails;
-
-    @NotNull
-    @NotEmpty
-    @NotBlank
     private LocalDateTime appointmentRequestDateTime;
 
-    @NotNull
-    @NotEmpty
-    @NotBlank
-    private LocalDateTime appointmentEstimatedEndDateTime;
-
-    @NotNull
-    @NotEmpty
-    @NotBlank
-    private LocalDateTime appointmentRealizationDateTime;
-
-    private LocalDateTime appointmentEndDateTime;
 }

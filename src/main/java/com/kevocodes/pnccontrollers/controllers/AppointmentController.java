@@ -1,6 +1,7 @@
 package com.kevocodes.pnccontrollers.controllers;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.modelmapper.ModelMapper;
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.kevocodes.pnccontrollers.domain.dtos.AppointmentDTO;
+import com.kevocodes.pnccontrollers.domain.dtos.AppointmentRequestDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.AppointmentXUserDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.GeneralResponse;
 import com.kevocodes.pnccontrollers.domain.entities.Appointment;
@@ -27,7 +28,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/appointment")
 @RequiredArgsConstructor
 public class AppointmentController {
 
@@ -38,11 +39,13 @@ public class AppointmentController {
     @Qualifier("defaultMapper")
     private final ModelMapper modelMapper;
 
-    @PostMapping("/create-appointment")
-    public ResponseEntity<GeneralResponse> createAppointment(@RequestBody @Valid AppointmentDTO object){
+    @PostMapping("/request")
+    public ResponseEntity<GeneralResponse> createAppointment(@RequestBody @Valid AppointmentRequestDTO object){
         User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
         object.setIdUser(user.getIdUser());
 
+        object.setAppointmentRequestDateTime(LocalDateTime.now());
+        object.setStatus("Pendiente por aprobar");
         appointmentService.createAppointment(modelMapper.map(object, Appointment.class));
 
         return new GeneralResponse.Builder().build();
@@ -51,7 +54,7 @@ public class AppointmentController {
     @GetMapping("/get-all-appointments")
     public ResponseEntity<GeneralResponse> getAllAppointments(){
 
-        List<AppointmentDTO> appointmentList = appointmentService.readAllAppointments().stream().map(appointment -> modelMapper.map(appointment, AppointmentDTO.class)).toList();
+        List<AppointmentRequestDTO> appointmentList = appointmentService.readAllAppointments().stream().map(appointment -> modelMapper.map(appointment, AppointmentRequestDTO.class)).toList();
         return new GeneralResponse.Builder().data(appointmentList).build();
     }
 
@@ -74,10 +77,10 @@ public class AppointmentController {
     public ResponseEntity<GeneralResponse> getAppointmentsRequestAsPatien(){
         User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
 
-        List<AppointmentDTO> myAppointments = appointmentService
+        List<AppointmentRequestDTO> myAppointments = appointmentService
             .readAllAppointmentsForPatient(user.getIdUser())
             .stream()
-            .map(a -> modelMapper.map(a, AppointmentDTO.class))
+            .map(a -> modelMapper.map(a, AppointmentRequestDTO.class))
             .toList();
 
         return new GeneralResponse.Builder()

@@ -29,9 +29,6 @@ public class AppointmentServiceImplementation implements AppointmentService{
 
         repository.save(object);
 
-        for (AppointmentXUser detail : object.getAppointmentDetails()) {
-            appointmentXUserService.create(detail);
-        }
     }
 
     @Override
