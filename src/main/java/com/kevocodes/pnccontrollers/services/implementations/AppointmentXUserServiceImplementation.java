@@ -25,11 +25,4 @@ public class AppointmentXUserServiceImplementation implements AppointmentXUserSe
     public List<AppointmentXUser> readAllApointmentsForDoctors(UUID id) {
         return repository.findAllByDoctorId(id);
     }
-
-    @Override
-    public List<AppointmentXUser> readAllByAppointmentId(UUID id) {
-        return repository.findAllByAppointmentId(id);
-    }
-
-    
 }

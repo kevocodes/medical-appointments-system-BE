@@ -1,7 +1,5 @@
 package com.kevocodes.pnccontrollers.services;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,6 +12,5 @@ public interface AppointmentService {
     List<Appointment> readAllAppointmentsForPatient(UUID patiendId);
     List<AppointmentXUser> readAppointmentXUserForPatient(UUID patientId);
     void aproveAppointment(UUID appointmentId)throws Exception;
-    List<Appointment> getAppointmentsByDate(LocalDateTime dateTime);
     List<Appointment> readAllAppointments();
 }
