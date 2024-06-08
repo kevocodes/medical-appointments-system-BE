@@ -11,4 +11,7 @@ public interface AppointmentXUserRepository extends JpaRepository<AppointmentXUs
 
     @Query("SELECT axu FROM AppointmentXUser axu WHERE axu.user.id = :userId")
     List<AppointmentXUser> findAllByDoctorId(@Param("userId")UUID doctorId);
+
+    @Query("SELECT axu FROM AppointmentXUser axu WHERE axu.appointment.idAppointment = :_idAppointment")
+    List<AppointmentXUser> findAllByAppointmentId(@Param("_idAppointment") UUID idAppointment);
 }
