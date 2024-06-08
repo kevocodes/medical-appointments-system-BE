@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.kevocodes.pnccontrollers.domain.dtos.AppointmentApprovalDTO;
 import com.kevocodes.pnccontrollers.services.AppointmentXUserService;
+import org.springframework.boot.Banner;
 import org.springframework.stereotype.Service;
 
 import com.kevocodes.pnccontrollers.domain.entities.Appointment;
@@ -29,10 +31,10 @@ public class AppointmentServiceImplementation implements AppointmentService{
 
         repository.save(object);
 
-        for (AppointmentXUser detail : object.getAppointmentDetails()) {
-            appointmentXUserService.create(detail);
-        }
     }
+
+    @Override
+    public Appointment findAppointment(UUID id) { return repository.findById(id).orElseThrow(() -> new ModelNotFoundException("Cita no encontrada")); }
 
     @Override
     public List<Appointment> readAllAppointmentsForPatient(UUID patiendId) {
@@ -47,9 +49,13 @@ public class AppointmentServiceImplementation implements AppointmentService{
     }
 
     @Override
-    public void aproveAppointment(UUID appointmentId) throws ModelNotFoundException{
-        Appointment appointment = repository.findById(appointmentId).orElseThrow(() -> new ModelNotFoundException("Appointment Cannot Be Found"));
-//        appointment.setApproved(true);
+    public void aproveAppointment(Appointment obj) throws ModelNotFoundException{
+        Appointment appointment = repository.findById(obj.getIdAppointment()).orElseThrow(() -> new ModelNotFoundException("Appointment not found"));
+        appointment.setAppointmentDetails(obj.getAppointmentDetails());
+        appointment.setStatus(obj.getStatus());
+        appointment.setAppointmentEstimatedEndDateTime(obj.getAppointmentEstimatedEndDateTime());
+        appointment.setAppointmentRealizationDateTime(obj.getAppointmentRealizationDateTime());
+        repository.save(appointment);
     }
 
     @Override

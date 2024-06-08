@@ -1,6 +1,7 @@
 package com.kevocodes.pnccontrollers.domain.entities;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.UUID;
 import java.util.List;
 
@@ -35,6 +36,7 @@ public class Appointment {
     @JoinColumn(name = "id_user", foreignKey = @ForeignKey(name = "FK_APPOINTMENT_USER"))
     private User user;
 
+    @Column(nullable = true)
     @OneToMany(mappedBy = "appointment", cascade = CascadeType.MERGE)
     List<AppointmentXUser> appointmentDetails;
 
@@ -48,10 +50,10 @@ public class Appointment {
     @Column(nullable = false)
     private LocalDateTime appointmentRequestDateTime;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private LocalDateTime appointmentEstimatedEndDateTime;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private LocalDateTime appointmentRealizationDateTime;
 
     private LocalDateTime appointmentEndDateTime;

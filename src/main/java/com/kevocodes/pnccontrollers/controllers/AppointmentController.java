@@ -1,11 +1,16 @@
 package com.kevocodes.pnccontrollers.controllers;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
+import com.kevocodes.pnccontrollers.domain.dtos.AppointmentApprovalDTO;
+import com.kevocodes.pnccontrollers.domain.entities.AppointmentXUser;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.kevocodes.pnccontrollers.domain.dtos.AppointmentDTO;
+import com.kevocodes.pnccontrollers.domain.dtos.AppointmentRequestDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.AppointmentXUserDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.GeneralResponse;
 import com.kevocodes.pnccontrollers.domain.entities.Appointment;
@@ -27,7 +32,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/appointment")
 @RequiredArgsConstructor
 public class AppointmentController {
 
@@ -38,20 +43,22 @@ public class AppointmentController {
     @Qualifier("defaultMapper")
     private final ModelMapper modelMapper;
 
-    @PostMapping("/create-appointment")
-    public ResponseEntity<GeneralResponse> createAppointment(@RequestBody @Valid AppointmentDTO object){
+    @PostMapping("/request")
+    public ResponseEntity<GeneralResponse> createAppointment(@RequestBody @Valid AppointmentRequestDTO object){
         User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
         object.setIdUser(user.getIdUser());
 
+        object.setAppointmentRequestDateTime(LocalDateTime.now());
+        object.setStatus("Pendiente por aprobar");
         appointmentService.createAppointment(modelMapper.map(object, Appointment.class));
 
         return new GeneralResponse.Builder().build();
     }
-
+/*
     @GetMapping("/get-all-appointments")
     public ResponseEntity<GeneralResponse> getAllAppointments(){
 
-        List<AppointmentDTO> appointmentList = appointmentService.readAllAppointments().stream().map(appointment -> modelMapper.map(appointment, AppointmentDTO.class)).toList();
+        List<AppointmentRequestDTO> appointmentList = appointmentService.readAllAppointments().stream().map(appointment -> modelMapper.map(appointment, AppointmentRequestDTO.class)).toList();
         return new GeneralResponse.Builder().data(appointmentList).build();
     }
 
@@ -74,29 +81,43 @@ public class AppointmentController {
     public ResponseEntity<GeneralResponse> getAppointmentsRequestAsPatien(){
         User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
 
-        List<AppointmentDTO> myAppointments = appointmentService
+        List<AppointmentRequestDTO> myAppointments = appointmentService
             .readAllAppointmentsForPatient(user.getIdUser())
             .stream()
-            .map(a -> modelMapper.map(a, AppointmentDTO.class))
+            .map(a -> modelMapper.map(a, AppointmentRequestDTO.class))
             .toList();
 
         return new GeneralResponse.Builder()
             .data(myAppointments)
             .build();
     }
+*/
 
-    @GetMapping("/clinic/schedule")
-    public ResponseEntity<GeneralResponse> getAppointmentAsDoctor(@RequestParam LocalDate dateParam){
-        User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
+    @PreAuthorize("hasAnyRole('ASSISTANT')")
+    @PostMapping("/approve")
+    public ResponseEntity<GeneralResponse> approveAppointment(@RequestBody @Valid AppointmentApprovalDTO obj) throws Exception {
+        obj.setStatus("Pendiente de ejecución");
 
-        List<AppointmentXUserDTO> requestedAppointments = appointmentXUserService
-            .readAllApointmentsForDoctors(user.getIdUser())
-            .stream()
-            .map(a -> modelMapper.map(a, AppointmentXUserDTO.class))
-            .toList();
+        for(AppointmentXUserDTO array : obj.getAppointmentDetails()) {
+            User user = userService.findById(array.getIdUser());
+            boolean isDoctor = user.getRoles().stream().anyMatch(r -> r.getId().equals("DCTR"));
+            if (!isDoctor) return GeneralResponse.builder()
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .message("Uno de los usuarios no es un doctor")
+                    .build();
+        }
 
-        return new GeneralResponse.Builder()
-            .data(requestedAppointments)
-            .build();
+        for(AppointmentXUserDTO array : obj.getAppointmentDetails()) {
+            if (!appointmentXUserService.readAllApointmentsForDoctors(array.getIdUser()))
+                return GeneralResponse.builder()
+                        .status(HttpStatus.CONFLICT)
+                        .message("El doctor ya participa en una consulta")
+                        .build();
+        }
+        appointmentService.aproveAppointment(modelMapper.map(obj, Appointment.class));
+        return GeneralResponse.builder()
+                .status(HttpStatus.OK)
+                .message("Success")
+                .build();
     }
 }
