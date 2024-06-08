@@ -129,21 +129,4 @@ public class UserController {
                 .build();
     }
 
-
-    @PostMapping("/change-roles")
-    public ResponseEntity<GeneralResponse> changeRoles(@RequestBody @Valid ChangeRolesDTO info) {
-        User user = userService.findByIdentifier(info.getIdentifier());
-
-        if (user == null) {
-            return GeneralResponse.builder()
-                    .status(HttpStatus.NOT_FOUND)
-                    .build();
-        }
-
-        userService.changeRoles(user, info.getRoles());
-
-        return GeneralResponse.builder()
-                .message("Roles changed")
-                .build();
-    }
 }
