@@ -26,26 +26,29 @@ public class DataInitializer {
 
     @PostConstruct
     public void init(){
-        List<User> userList = userRepository.findAll();
-        AtomicBoolean flag = new AtomicBoolean(false);
+        // Crear el rol 'SUDO' si no existe
+        Role sudoRole = roleRepository.findById("SUDO").orElseGet(() -> {
+            Role newRole = new Role();
+            newRole.setId("SUDO");
+            newRole.setName("SUDO");
+            roleRepository.save(newRole);
+            return newRole;
+        });
 
-        for(User user : userList){
-            List<Role> roles = user.getRoles();
-            for(Role role: roles){
-                if(role.getId().equals("SUDO")){
-                    flag.set(true);
-                    return;
-                }
-            }
-        }
-        if(!flag.get()){
-            Role role = roleRepository.findById("SUDO").orElse(null);
+        // Verifica si existe algún usuario con el rol 'SUDO'
+        boolean existsSudoUser = userRepository.findAll().stream()
+                .anyMatch(user -> user.getRoles().stream()
+                        .anyMatch(role -> role.getId().equals("SUDO")));
+
+        if (!existsSudoUser) {
+            // Crea el usuario 'Sudobisudo'
             User sysUser = new User();
             sysUser.setUsername("Sudobisudo");
             sysUser.setEmail("sysadmin@test.com");
             sysUser.setPassword(passwordEncoder.encode("sudosysadmin"));
-            sysUser.setRoles(Collections.singletonList(role));
+            sysUser.setRoles(Collections.singletonList(sudoRole));
 
+            // Guarda el usuario nuevo
             userRepository.save(sysUser);
         }
     }
