@@ -27,7 +27,7 @@ public class RecordServiceImplementation implements RecordService {
     @Override
     public void update(Record record, String info) {
 
-        record.setComments(info);
+//        record.setComments(info);
 
         repository.save(record);
 
