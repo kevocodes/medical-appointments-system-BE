@@ -43,7 +43,6 @@ public class DataInitializer {
             User sysUser = new User();
             sysUser.setUsername("Sudobisudo");
             sysUser.setEmail("sysadmin@test.com");
-            sysUser.setActive(true);
             sysUser.setPassword(passwordEncoder.encode("sudosysadmin"));
             sysUser.setRoles(Collections.singletonList(role));
     

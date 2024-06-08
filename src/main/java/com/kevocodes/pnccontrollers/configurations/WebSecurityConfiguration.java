@@ -42,7 +42,7 @@ public class WebSecurityConfiguration {
 
         managerBuilder
                 .userDetailsService(identifier -> {
-                    User user = userService.findByIdentifier(identifier, true);
+                    User user = userService.findByIdentifier(identifier);
 
                     if(user == null)
                         throw new UsernameNotFoundException("User: " + identifier + ", not found!");

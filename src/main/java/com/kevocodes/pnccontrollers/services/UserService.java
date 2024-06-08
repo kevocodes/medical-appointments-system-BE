@@ -9,16 +9,15 @@ import java.util.List;
 import java.util.UUID;
 
 public interface UserService {
-    User findByIdentifier(String identifier, boolean justActives);
-    User findByUsernameOrEmail(String username, String email, boolean justActives);
-    User findById(UUID id, boolean justActives);
-    List<User> findAll(boolean justActives);
+    User findByIdentifier(String identifier);
+    User findByUsernameOrEmail(String username, String email);
+    User findById(UUID id);
+    List<User> findAll();
     void register(UserRegisterDTO info);
     boolean checkPassword(User user, String password);
     void changePassword(User user, String newPassword);
     void deleteUser(User user);
     void updateUserInfo(User user, UpdateUserInfoDTO info);
-    void toogleActive(User user);
 
     //Token management
     Token registerToken(User user) throws Exception;

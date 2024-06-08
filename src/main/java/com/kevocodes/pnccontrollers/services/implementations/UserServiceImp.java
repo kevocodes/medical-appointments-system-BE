@@ -37,51 +37,23 @@ public class UserServiceImp implements UserService {
     }
 
     @Override
-    public User findByIdentifier(String identifier, boolean justActives) {
-        User user = userRepository.findByUsernameOrEmail(identifier, identifier).orElse(null);
-
-        // If you want to get active and inactive user
-        if (!justActives) return user;
-
-        // If you want to get just active user
-        if (user == null || !user.isActive()) return null;
-
-        return user;
+    public User findByIdentifier(String identifier) {
+        return userRepository.findByUsernameOrEmail(identifier, identifier).orElse(null);
     }
 
     @Override
-    public User findByUsernameOrEmail(String username, String email, boolean justActives) {
-        User user = userRepository.findByUsernameOrEmail(username, email).orElse(null);
-
-        // If you want to get active and inactive users
-        if (!justActives) return user;
-
-        // If you want to get just active user
-        if (user == null || !user.isActive()) return null;
-
-        return user;
+    public User findByUsernameOrEmail(String username, String email) {
+        return userRepository.findByUsernameOrEmail(username, email).orElse(null);
     }
 
     @Override
-    public User findById(UUID id,  boolean justActives) {
-        User user = userRepository.findOneByIdUser(id);
-
-        // If you want to get active and inactive user
-        if (!justActives) return user;
-
-        // If you want to get just active user
-        if (user == null || !user.isActive()) return null;
-
-        return user;
+    public User findById(UUID id) {
+        return userRepository.findOneByIdUser(id);
     }
 
     @Override
-    public List<User> findAll(boolean justActives) {
-        List<User> users =  userRepository.findAll();
-
-        if (!justActives) return users;
-
-        return users.stream().filter(User::isActive).toList();
+    public List<User> findAll() {
+        return userRepository.findAll();
     }
 
     @Transactional(rollbackOn = Exception.class)
@@ -96,13 +68,6 @@ public class UserServiceImp implements UserService {
 
     @Transactional(rollbackOn = Exception.class)
     @Override
-    public void toogleActive(User user) {
-        user.setActive(!user.isActive());
-        userRepository.save(user);
-    }
-
-    @Transactional(rollbackOn = Exception.class)
-    @Override
     public void register(UserRegisterDTO info) {
         User user = new User();
 
@@ -112,7 +77,6 @@ public class UserServiceImp implements UserService {
         user.setEmail(info.getEmail());
         user.setPassword(passwordEncoder.encode(info.getPassword()));
         user.setRoles(roles);
-        user.setActive(true);
 
         userRepository.save(user);
     }
@@ -132,8 +96,7 @@ public class UserServiceImp implements UserService {
     @Transactional(rollbackOn = Exception.class)
     @Override
     public void deleteUser(User user) {
-        user.setActive(false);
-        userRepository.save(user);
+        userRepository.delete(user);
     }
 
     @Override
@@ -187,7 +150,7 @@ public class UserServiceImp implements UserService {
                 .getAuthentication()
                 .getName();
 
-        return findByUsernameOrEmail(username, username, true);
+        return findByUsernameOrEmail(username, username);
     }
 
     @Transactional(rollbackOn = Exception.class)

@@ -26,7 +26,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<GeneralResponse> login(@RequestBody @Valid LoginDTO info) throws Exception {
-        User user = userService.findByIdentifier(info.getIdentifier(), true);
+        User user = userService.findByIdentifier(info.getIdentifier());
 
         if (user == null) {
             return GeneralResponse.builder()
@@ -54,7 +54,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public  ResponseEntity<GeneralResponse> register(@RequestBody @Valid UserRegisterDTO info) {
-        User user = userService.findByUsernameOrEmail(info.getUsername(), info.getEmail(), true);
+        User user = userService.findByUsernameOrEmail(info.getUsername(), info.getEmail());
 
         if (user != null) {
             return GeneralResponse.builder()
