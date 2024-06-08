@@ -17,7 +17,7 @@ public class DataInitializer {
 
     @Autowired
     private UserRepository userRepository;
-    
+
     @Autowired
     private RoleRepository roleRepository;
 
@@ -45,7 +45,7 @@ public class DataInitializer {
             sysUser.setEmail("sysadmin@test.com");
             sysUser.setPassword(passwordEncoder.encode("sudosysadmin"));
             sysUser.setRoles(Collections.singletonList(role));
-    
+
             userRepository.save(sysUser);
         }
     }

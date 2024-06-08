@@ -15,6 +15,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -156,8 +157,18 @@ public class UserServiceImp implements UserService {
     @Transactional(rollbackOn = Exception.class)
     @Override
     public void changeRoles(User user, List<String> roles) {
-        List<Role> newRoles = getRoles(roles);
-        user.setRoles(newRoles);
+        List<Role> toAddRoles = getRoles(roles);
+
+        // Validate if role exists if not create it
+        for (Role role : toAddRoles) {
+            boolean roleExists = user.getRoles().stream().anyMatch(r -> r.getId().equals(role.getId()));
+
+            if (!roleExists) {
+                user.getRoles().add(role);
+            } else {
+                user.getRoles().remove(role);
+            }
+        }
 
         userRepository.save(user);
     }
