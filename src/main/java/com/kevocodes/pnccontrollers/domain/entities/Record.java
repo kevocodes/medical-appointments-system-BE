@@ -1,5 +1,6 @@
 package com.kevocodes.pnccontrollers.domain.entities;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -24,5 +25,8 @@ public class Record {
 
     @Column(nullable = false)
     @Length(min = 2, max = 999)
-    private String comments;
+    private String reason;
+
+    @Column(nullable = false)
+    private LocalDateTime recordDateTime;
 }

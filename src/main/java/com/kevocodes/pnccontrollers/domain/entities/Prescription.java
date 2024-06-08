@@ -1,16 +1,11 @@
 package com.kevocodes.pnccontrollers.domain.entities;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
+import jakarta.persistence.*;
 import org.hibernate.validator.constraints.Length;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.ForeignKey;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -28,10 +23,14 @@ public class Prescription {
     @JoinColumn(name = "id_appointment", nullable = false, foreignKey = @ForeignKey(name = "FK_PRESCRIPTION_APPOINTMENT"))
     private Appointment appointment;
 
-    @Length(min = 4, max = 50)
+    @Column(nullable = false)
+    private LocalDateTime prescriptionEndLocalDateTime;
+
+    @Column(nullable = false)
+    @Length(min = 2, max = 40)
     private String medicine;
 
+    @Column(nullable = false)
     @Length(min = 4, max = 50)
     private String dose;
-
 }
