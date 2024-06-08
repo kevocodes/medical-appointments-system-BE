@@ -19,7 +19,6 @@ public class AppointmentApprovalDTO {
 
     private UUID idAppointment;
 
-    @NotNull
     private String status;
 
     @NotNull

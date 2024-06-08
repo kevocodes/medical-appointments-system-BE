@@ -106,7 +106,7 @@ public class AppointmentController {
                     .message("Uno de los usuarios no es un doctor")
                     .build();
         }
-        
+
         for(AppointmentXUserDTO array : obj.getAppointmentDetails()) {
             if (!appointmentXUserService.readAllApointmentsForDoctors(array.getIdUser()))
                 return GeneralResponse.builder()
