@@ -33,8 +33,8 @@ public class User implements UserDetails {
     )
     private List<Role> roles;
 
-    @Column(name = "active")
-    private boolean active;
+//    @Column(name = "active")
+//    private boolean active;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     @JsonIgnore
@@ -66,6 +66,6 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return this.active;
+        return true;
     }
 }

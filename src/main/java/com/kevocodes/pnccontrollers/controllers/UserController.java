@@ -26,7 +26,7 @@ public class UserController {
 
     @GetMapping("/")
     public ResponseEntity<GeneralResponse> findAll() {
-        List<User> users = userService.findAll(true);
+        List<User> users = userService.findAll();
 
         return GeneralResponse.builder()
                 .data(users)
@@ -37,7 +37,7 @@ public class UserController {
     @PreAuthorize("hasAnyRole('SYSADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<GeneralResponse> findById(@PathVariable UUID id) {
-        User user = userService.findById(id, true);
+        User user = userService.findById(id);
 
         if (user == null) {
             return GeneralResponse.builder()
@@ -54,7 +54,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<GeneralResponse> delete(@PathVariable UUID id) {
-        User user = userService.findById(id, true);
+        User user = userService.findById(id);
 
         if (user == null) {
             return  GeneralResponse.builder()
@@ -72,7 +72,7 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<GeneralResponse> updateUserInfo(@PathVariable UUID id, @RequestBody @Valid UpdateUserInfoDTO info) {
         // Verify if user exists
-        User user = userService.findById(id, true);
+        User user = userService.findById(id);
 
         if (user == null) {
             return GeneralResponse.builder()
@@ -81,7 +81,7 @@ public class UserController {
         }
 
         // Validate if the new email is already exists
-        User userByEmail = userService.findByIdentifier(info.getEmail(), false);
+        User userByEmail = userService.findByIdentifier(info.getEmail());
         if (userByEmail != null && !userByEmail.getIdUser().equals(id)) {
             return GeneralResponse.builder()
                     .message("Email already exists")
@@ -90,7 +90,7 @@ public class UserController {
         }
 
         // Validate if the new username already exists
-        User userByUsername = userService.findByIdentifier(info.getUsername(), false);
+        User userByUsername = userService.findByIdentifier(info.getUsername());
         if (userByUsername != null && !userByUsername.getIdUser().equals(id)) {
             return GeneralResponse.builder()
                     .message("Username already exists")
@@ -108,7 +108,7 @@ public class UserController {
 
     @PatchMapping("/change-password/{id}")
     public ResponseEntity<GeneralResponse> changePassword(@PathVariable UUID id, @RequestBody @Valid ChangeUserPasswordDTO info) {
-        User user = userService.findById(id, true);
+        User user = userService.findById(id);
 
         if (user == null) {
             return  GeneralResponse.builder()
@@ -129,27 +129,10 @@ public class UserController {
                 .build();
     }
 
-    @PatchMapping("/toogle-active/{id}")
-    public ResponseEntity<GeneralResponse> toogleActive(@PathVariable UUID id) {
-        User user = userService.findById(id, false);
-        if (user == null) {
-            return GeneralResponse.builder()
-                    .status(HttpStatus.NOT_FOUND)
-                    .build();
-        }
-
-        userService.toogleActive(user);
-
-        String message = user.isActive() ? "User activated!" : "User deactivated!";
-
-        return GeneralResponse.builder()
-                .message(message)
-                .build();
-    }
 
     @PostMapping("/change-roles")
     public ResponseEntity<GeneralResponse> changeRoles(@RequestBody @Valid ChangeRolesDTO info) {
-        User user = userService.findByIdentifier(info.getIdentifier(), true);
+        User user = userService.findByIdentifier(info.getIdentifier());
 
         if (user == null) {
             return GeneralResponse.builder()
