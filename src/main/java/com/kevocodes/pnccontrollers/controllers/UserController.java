@@ -1,17 +1,17 @@
 package com.kevocodes.pnccontrollers.controllers;
 
-import com.kevocodes.pnccontrollers.domain.dtos.ChangeRolesDTO;
-import com.kevocodes.pnccontrollers.domain.dtos.ChangeUserPasswordDTO;
-import com.kevocodes.pnccontrollers.domain.dtos.GeneralResponse;
-import com.kevocodes.pnccontrollers.domain.dtos.UpdateUserInfoDTO;
+import com.kevocodes.pnccontrollers.domain.dtos.*;
 import com.kevocodes.pnccontrollers.domain.entities.User;
 import com.kevocodes.pnccontrollers.services.UserService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -129,4 +129,38 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SECRETARY')")
+    @PostMapping("/record")
+    public ResponseEntity<GeneralResponse> createRecord(@RequestBody @Valid RecordDTO info) {
+        User user = userService.findByIdentifier(info.getIdentifier());
+
+        if (user == null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .message("User not found")
+                    .build();
+        }
+
+        userService.createRecord(user, info.getReason());
+
+        return GeneralResponse.builder()
+                .message("Record created!")
+                .status(HttpStatus.CREATED)
+                .build();
+    }
+
+    @PreAuthorize("hasAnyRole('PATIENT')")
+    @GetMapping("/record")
+    public ResponseEntity<GeneralResponse> getRecords(
+            @AuthenticationPrincipal User user,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+
+
+        return GeneralResponse.builder()
+                .message("Records")
+                .data(userService.findRecordsByDateRangeAndUser(user, startDate, endDate))
+                .build();
+    }
 }

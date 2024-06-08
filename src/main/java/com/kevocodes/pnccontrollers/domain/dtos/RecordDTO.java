@@ -17,20 +17,10 @@ public class RecordDTO {
     @NotBlank
     @NotNull
     @NotEmpty
-    private UUID idRecord;
-
-    @NotBlank
-    @NotNull
-    @NotEmpty
-    private UUID patient;
+    private String identifier;
 
     @NotBlank
     @NotNull
     @NotEmpty
     private String reason;
-
-    @NotBlank
-    @NotNull
-    @NotEmpty
-    private LocalDateTime recordDateTime;
 }

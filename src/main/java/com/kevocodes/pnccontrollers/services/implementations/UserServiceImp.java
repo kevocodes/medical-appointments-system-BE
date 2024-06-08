@@ -2,19 +2,25 @@ package com.kevocodes.pnccontrollers.services.implementations;
 
 import com.kevocodes.pnccontrollers.domain.dtos.UpdateUserInfoDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.UserRegisterDTO;
+import com.kevocodes.pnccontrollers.domain.entities.Record;
 import com.kevocodes.pnccontrollers.domain.entities.Role;
 import com.kevocodes.pnccontrollers.domain.entities.Token;
 import com.kevocodes.pnccontrollers.domain.entities.User;
+import com.kevocodes.pnccontrollers.repositories.RecordRepository;
 import com.kevocodes.pnccontrollers.repositories.RoleRepository;
 import com.kevocodes.pnccontrollers.repositories.TokenRepository;
 import com.kevocodes.pnccontrollers.repositories.UserRepository;
 import com.kevocodes.pnccontrollers.services.UserService;
 import com.kevocodes.pnccontrollers.utils.JWTTools;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -29,17 +35,46 @@ public class UserServiceImp implements UserService {
 
     private final UserRepository userRepository;
 
-    public UserServiceImp(UserRepository userRepository, PasswordEncoder passwordEncoder, JWTTools jwtTools, TokenRepository tokenRepository, RoleRepository roleRepository) {
+    private final RecordRepository recordRepository;
+
+    public UserServiceImp(UserRepository userRepository, PasswordEncoder passwordEncoder, JWTTools jwtTools, TokenRepository tokenRepository, RoleRepository roleRepository, RecordRepository recordRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTools = jwtTools;
         this.tokenRepository = tokenRepository;
         this.roleRepository = roleRepository;
+        this.recordRepository = recordRepository;
     }
 
     @Override
     public User findByIdentifier(String identifier) {
         return userRepository.findByUsernameOrEmail(identifier, identifier).orElse(null);
+    }
+
+    @Transactional(rollbackOn = Exception.class)
+    @Override
+    public void createRecord(User user, String reason) {
+        Record record = new Record();
+
+        record.setReason(reason);
+        record.setPatient(user);
+        record.setRecordDateTime(LocalDateTime.now());
+
+        recordRepository.save(record);
+    }
+
+    @Override
+    public List<Record> findRecordsByDateRangeAndUser(User user, LocalDateTime start, LocalDateTime end) {
+        Sort sort = Sort.by(Sort.Direction.DESC, "recordDateTime"); // Ordena de más reciente a más antiguo
+        if (start == null && end == null) {
+            return recordRepository.findByPatient(user, sort);
+        } else if (start == null) {
+            return recordRepository.findByPatientAndRecordDateTimeLessThanEqual(user, end, sort);
+        } else if (end == null) {
+            return recordRepository.findByPatientAndRecordDateTimeGreaterThanEqual(user, start, sort);
+        } else {
+            return recordRepository.findByPatientAndRecordDateTimeBetween(user, start, end, sort);
+        }
     }
 
     @Override
