@@ -10,6 +10,7 @@ import java.util.Map;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -19,7 +20,6 @@ import com.kevocodes.pnccontrollers.domain.dtos.GeneralResponse;
 import com.kevocodes.pnccontrollers.domain.dtos.ClinicDtos.UserAppointmentDTO;
 import com.kevocodes.pnccontrollers.domain.entities.AppointmentXUser;
 import com.kevocodes.pnccontrollers.domain.entities.User;
-import com.kevocodes.pnccontrollers.services.AppointmentService;
 import com.kevocodes.pnccontrollers.services.AppointmentXUserService;
 import com.kevocodes.pnccontrollers.services.UserService;
 import com.kevocodes.pnccontrollers.utils.GetAuthenticatedUserNameHelper;
@@ -37,6 +37,8 @@ public class ClinicController {
     private final UserService userService;
     private final AppointmentXUserService appointmentXUserService;
 
+
+    @PreAuthorize("hasRole('doctor')")
     @GetMapping("/schedule")
     public ResponseEntity<GeneralResponse> getDoctorSchedule(@RequestParam LocalDateTime dateTime){
         User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
