@@ -49,7 +49,7 @@ public class AppointmentServiceImplementation implements AppointmentService{
     @Override
     public void aproveAppointment(UUID appointmentId) throws ModelNotFoundException{
         Appointment appointment = repository.findById(appointmentId).orElseThrow(() -> new ModelNotFoundException("Appointment Cannot Be Found"));
-        appointment.setApproved(true);
+//        appointment.setApproved(true);
     }
 
     @Override
