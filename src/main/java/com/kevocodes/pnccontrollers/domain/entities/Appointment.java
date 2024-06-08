@@ -39,16 +39,21 @@ public class Appointment {
     List<AppointmentXUser> appointmentDetails;
 
     @Column(nullable = false)
-    private Boolean approved;
-
-    @Column(nullable = false)
     @Length(min = 2, max =  9999)
     private String reason;
 
     @Column(nullable = false)
-    private LocalDateTime appointmentDateTime;
+    private String status;
 
-    @Column(nullable = true)
+    @Column(nullable = false)
+    private LocalDateTime appointmentRequestDateTime;
+
+    @Column(nullable = false)
+    private LocalDateTime appointmentEstimatedEndDateTime;
+
+    @Column(nullable = false)
+    private LocalDateTime appointmentRealizationDateTime;
+
     private LocalDateTime appointmentEndDateTime;
 
 }

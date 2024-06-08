@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -26,5 +27,10 @@ public class RecordDTO {
     @NotBlank
     @NotNull
     @NotEmpty
-    private String comments;
+    private String reason;
+
+    @NotBlank
+    @NotNull
+    @NotEmpty
+    private LocalDateTime recordDateTime;
 }
