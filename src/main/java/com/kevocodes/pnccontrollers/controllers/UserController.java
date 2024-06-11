@@ -16,12 +16,29 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@CrossOrigin
 @RequestMapping("/api/users")
 public class UserController {
     private final UserService userService;
 
     public UserController(UserService userService) {
         this.userService = userService;
+    }
+
+    @GetMapping("/whoami")
+    public ResponseEntity<GeneralResponse> whoami(@AuthenticationPrincipal User user) {
+        User verifiedUser = userService.findById(user.getIdUser());
+
+        if (verifiedUser == null) {
+            return GeneralResponse.builder()
+                    .message("Unauthorized")
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
+
+        return GeneralResponse.builder()
+                .data(user)
+                .build();
     }
 
     @GetMapping("/")
