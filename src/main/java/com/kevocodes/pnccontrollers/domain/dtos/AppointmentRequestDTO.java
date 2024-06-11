@@ -2,8 +2,6 @@ package com.kevocodes.pnccontrollers.domain.dtos;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -25,8 +23,6 @@ public class AppointmentRequestDTO {
     private UUID idUser;
 
     private String status;
-
-    private List<AppointmentXUserDTO> appointmentDetails = null;
 
     @NotNull
     @Length(min = 2, max = 9999)
