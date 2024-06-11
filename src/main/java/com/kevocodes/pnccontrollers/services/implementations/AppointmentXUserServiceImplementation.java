@@ -5,6 +5,7 @@ import com.kevocodes.pnccontrollers.repositories.AppointmentXUserRepository;
 import com.kevocodes.pnccontrollers.services.AppointmentXUserService;
 import lombok.RequiredArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,5 +25,15 @@ public class AppointmentXUserServiceImplementation implements AppointmentXUserSe
     @Override
     public boolean readAllApointmentsForDoctors(UUID id) {
         return repository.findAllByDoctorId(id).isEmpty();
+    }
+
+    @Override
+    public List<AppointmentXUser> getAllAppointmentsForDoctorByDate(UUID doctorId, LocalDate localDate) {
+        return repository.findAllByDoctorAndDay(doctorId, localDate);
+    }
+
+    @Override
+    public List<AppointmentXUser> getAllByAppointmentId(UUID appointmentId) {
+        return repository.findAllByAppointmentId(appointmentId);
     }
 }

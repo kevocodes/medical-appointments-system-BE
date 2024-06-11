@@ -8,10 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.kevocodes.pnccontrollers.domain.entities.Appointment;
+import java.time.LocalDateTime;
+
 
 public interface AppointmentRepository extends JpaRepository<Appointment, UUID>{
 
     @Query("SELECT a FROM Appointment a WHERE a.user.id = :userId")
     List<Appointment> readAllPatientAppointments(@Param("userId") UUID patientId);
+
+    //List<Appointment> findByAppointmentRealizationDateTimeLike(LocalDateTime appointmentRealizationDateTime);
     
 }
