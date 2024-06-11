@@ -129,7 +129,7 @@ public class UserController {
                 .build();
     }
 
-    @PreAuthorize("hasAnyRole('DOCTOR', 'SECRETARY')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'ASSISTANT')")
     @PostMapping("/record")
     public ResponseEntity<GeneralResponse> createRecord(@RequestBody @Valid RecordDTO info) {
         User user = userService.findByIdentifier(info.getIdentifier());
