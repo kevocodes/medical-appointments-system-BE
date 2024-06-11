@@ -14,4 +14,5 @@ public interface RecordRepository extends JpaRepository<Record, UUID> {
     List<Record> findByPatientAndRecordDateTimeBetween(User patient, LocalDateTime startDateTime, LocalDateTime endDateTime, Sort sort);
     List<Record> findByPatientAndRecordDateTimeGreaterThanEqual(User patient, LocalDateTime startDateTime, Sort sort);
     List<Record> findByPatientAndRecordDateTimeLessThanEqual(User patient, LocalDateTime endDateTime, Sort sort);
+    List<Record> findByPatient(User patient);
 }
