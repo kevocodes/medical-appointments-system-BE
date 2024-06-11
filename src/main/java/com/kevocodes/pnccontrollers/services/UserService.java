@@ -2,9 +2,11 @@ package com.kevocodes.pnccontrollers.services;
 
 import com.kevocodes.pnccontrollers.domain.dtos.UpdateUserInfoDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.UserRegisterDTO;
+import com.kevocodes.pnccontrollers.domain.entities.Record;
 import com.kevocodes.pnccontrollers.domain.entities.Token;
 import com.kevocodes.pnccontrollers.domain.entities.User;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,4 +31,9 @@ public interface UserService {
 
     //Roles methods
     void changeRoles(User user, List<String> roles);
+
+    //Record methods
+    void createRecord(User user, String reason);
+    List<Record> findRecordsByDateRangeAndUser(User user, LocalDateTime start, LocalDateTime end);
+
 }
