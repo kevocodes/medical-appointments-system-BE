@@ -25,6 +25,22 @@ public class UserController {
         this.userService = userService;
     }
 
+    @GetMapping("/whoami")
+    public ResponseEntity<GeneralResponse> whoami(@AuthenticationPrincipal User user) {
+        User verifiedUser = userService.findById(user.getIdUser());
+
+        if (verifiedUser == null) {
+            return GeneralResponse.builder()
+                    .message("Unauthorized")
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
+
+        return GeneralResponse.builder()
+                .data(user)
+                .build();
+    }
+
     @GetMapping("/")
     public ResponseEntity<GeneralResponse> findAll() {
         List<User> users = userService.findAll();
