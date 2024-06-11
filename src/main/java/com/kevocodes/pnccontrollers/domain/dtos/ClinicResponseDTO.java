@@ -16,6 +16,6 @@ public class ClinicResponseDTO {
 
     private List<String> doctors;
 
-    private List<String> record;
+    private List<RecordDTO> record;
     
 }
