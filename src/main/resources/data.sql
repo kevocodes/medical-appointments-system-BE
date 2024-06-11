@@ -7,4 +7,4 @@ INSERT INTO "role" VALUES ('ASST', 'assistant') ON CONFLICT (id) DO UPDATE set "
 INSERT INTO "role" VALUES ('SUDO', 'sysadmin') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
 INSERT INTO "role" VALUES ('PATN', 'patient') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
 
-
+INSERT INTO "specialty" VALUES ('TEST', 'test specialty') ON CONFLICT DO NOTHING
