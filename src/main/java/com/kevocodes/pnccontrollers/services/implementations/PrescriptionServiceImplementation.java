@@ -1,5 +1,6 @@
 package com.kevocodes.pnccontrollers.services.implementations;
 
+import java.util.List;
 import java.util.UUID;
 
 import com.kevocodes.pnccontrollers.handlers.ModelNotFoundException;
@@ -27,5 +28,11 @@ public class PrescriptionServiceImplementation implements PrescriptionService{
     public void deletePrescription(UUID prescriptionId) throws Exception{
         repository.findById(prescriptionId).orElseThrow(() -> new ModelNotFoundException("Appointment not found"));
         repository.deleteById(prescriptionId);
+    }
+
+    @Override
+    public List<Prescription> getPrescriptionByUserId(UUID idUser) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getPrescriptionByUserId'");
     }  
 }
