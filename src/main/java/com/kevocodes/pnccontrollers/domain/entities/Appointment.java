@@ -47,6 +47,9 @@ public class Appointment {
     @Column(nullable = false)
     private String status;
 
+    @OneToMany(mappedBy = "appointment", cascade = CascadeType.MERGE)
+    List<Prescription> appointmentPrescriptions;
+
     @Column(nullable = false)
     private LocalDateTime appointmentRequestDateTime;
 

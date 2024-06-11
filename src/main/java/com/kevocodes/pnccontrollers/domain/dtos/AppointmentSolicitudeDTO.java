@@ -25,7 +25,7 @@ public class AppointmentSolicitudeDTO {
     private String status;
 
     @JsonManagedReference
-    private List<PrescriptionListDTO> prescriptionDetails;
+    private List<PrescriptionListDTO> appointmentPrescriptions;
 
     @NotNull
     @Length(min = 2, max = 9999)
