@@ -2,6 +2,7 @@ package com.kevocodes.pnccontrollers.controllers;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 import com.kevocodes.pnccontrollers.domain.dtos.AppointmentApprovalDTO;
@@ -115,6 +116,8 @@ public class AppointmentController {
                         .build();
         }
         appointmentService.aproveAppointment(modelMapper.map(obj, Appointment.class));
+        User patient = userService.findById(appointmentService.findAppointment(obj.getIdAppointment()).getUser().getIdUser());
+        userService.changeRoles(patient, Collections.singletonList("PTNT"));
         return GeneralResponse.builder()
                 .status(HttpStatus.OK)
                 .message("Success")
