@@ -30,4 +30,7 @@ public class PrescriptionListDTO {
     @NotNull
     private LocalDateTime prescriptionEndLocalDateTime;
 
+    @JsonBackReference
+    private AppointmentSolicitudeDTO appointment;
+
 }

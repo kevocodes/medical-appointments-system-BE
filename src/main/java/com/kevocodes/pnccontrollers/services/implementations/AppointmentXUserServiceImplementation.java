@@ -23,9 +23,15 @@ public class AppointmentXUserServiceImplementation implements AppointmentXUserSe
     }
 
     @Override
-    public boolean readAllApointmentsForDoctors(UUID id) {
+    public boolean checkAllApointmentsForDoctors(UUID id) {
         return repository.findAllByDoctorId(id).isEmpty();
     }
+
+    @Override
+    public List<AppointmentXUser> getAllAppointmentsForDoctors(UUID id) {
+        return repository.findAllByDoctorId(id);
+    }
+
 
     @Override
     public List<AppointmentXUser> getAllAppointmentsForDoctorByDate(UUID doctorId, LocalDate localDate) {
