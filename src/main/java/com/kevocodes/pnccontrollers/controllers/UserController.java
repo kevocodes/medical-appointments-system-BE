@@ -158,6 +158,13 @@ public class UserController {
                     .build();
         }
 
+        if (user.getRoles().stream().noneMatch(r -> r.getId().equals("PATN"))) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.BAD_REQUEST)
+                    .message("User is not a patient")
+                    .build();
+        }
+
         userService.createRecord(user, info.getReason());
 
         return GeneralResponse.builder()
@@ -173,11 +180,31 @@ public class UserController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
 
-
+        if (startDate != null && endDate != null) {
+            if (startDate.isAfter(endDate)) {
+                return GeneralResponse.builder()
+                        .message("Start date must be before end date")
+                        .status(HttpStatus.BAD_REQUEST)
+                        .build();
+            }
+        }
 
         return GeneralResponse.builder()
                 .message("Records")
                 .data(userService.findRecordsByDateRangeAndUser(user, startDate, endDate))
+                .build();
+    }
+
+    @GetMapping("/patients")
+    public ResponseEntity<GeneralResponse> getPatientsResponse() {
+        List<User> users = userService.findAll();
+
+        List<User> patients = users.stream()
+                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getId().equals("PATN")))
+                .toList();
+
+        return GeneralResponse.builder()
+                .data(patients)
                 .build();
     }
 }
