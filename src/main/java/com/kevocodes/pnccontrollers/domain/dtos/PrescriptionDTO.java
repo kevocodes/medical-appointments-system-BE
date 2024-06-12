@@ -1,0 +1,27 @@
+package com.kevocodes.pnccontrollers.domain.dtos;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+
+public class PrescriptionDTO {
+
+    private UUID idPrescription;
+
+    private UUID idAppointment;
+
+    private LocalDateTime prescriptionEndLocalDateTime;
+
+    private String medicine;
+
+    private String dose;
+}
