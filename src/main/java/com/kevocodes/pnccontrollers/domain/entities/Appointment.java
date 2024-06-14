@@ -5,16 +5,8 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.List;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.ForeignKey;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -36,8 +28,9 @@ public class Appointment {
     @JoinColumn(name = "id_user", foreignKey = @ForeignKey(name = "FK_APPOINTMENT_USER"))
     private User user;
 
+    @JsonIgnore
     @Column(nullable = true)
-    @OneToMany(mappedBy = "appointment", cascade = CascadeType.MERGE)
+    @OneToMany(mappedBy = "appointment", cascade = CascadeType.MERGE, fetch = FetchType.LAZY)
     List<AppointmentXUser> appointmentDetails;
 
     @Column(nullable = false)

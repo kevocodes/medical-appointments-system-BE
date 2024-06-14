@@ -16,6 +16,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID>{
     @Query("SELECT a FROM Appointment a WHERE a.user.id = :userId")
     List<Appointment> readAllPatientAppointments(@Param("userId") UUID patientId);
 
+    List<Appointment> getAllByStatus(String status);
     //List<Appointment> findByAppointmentRealizationDateTimeLike(LocalDateTime appointmentRealizationDateTime);
     
 }

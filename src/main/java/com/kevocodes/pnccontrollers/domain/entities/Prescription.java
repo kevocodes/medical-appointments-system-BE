@@ -3,6 +3,7 @@ package com.kevocodes.pnccontrollers.domain.entities;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.validator.constraints.Length;
 
@@ -19,6 +20,7 @@ public class Prescription {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID idPrescription;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "id_appointment", nullable = false, foreignKey = @ForeignKey(name = "FK_PRESCRIPTION_APPOINTMENT"))
     private Appointment appointment;

@@ -12,8 +12,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
-@RequestMapping("api/specialty")
+@RequestMapping("/api/specialty")
 @RequiredArgsConstructor
 @CrossOrigin
 public class SpecialtyController {
@@ -30,6 +32,15 @@ public class SpecialtyController {
 
         return  GeneralResponse.builder()
                 .message("Success")
+                .build();
+    }
+
+    @GetMapping("/")
+    public ResponseEntity<GeneralResponse> getAllSpecialties() throws Exception{
+        List<Specialty> specialties = service.findAll();
+
+        return GeneralResponse.builder()
+                .data(specialties)
                 .build();
     }
 }

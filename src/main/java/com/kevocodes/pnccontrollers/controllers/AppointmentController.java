@@ -3,11 +3,13 @@ package com.kevocodes.pnccontrollers.controllers;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 import com.kevocodes.pnccontrollers.domain.dtos.*;
 import com.kevocodes.pnccontrollers.domain.entities.AppointmentXUser;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -48,7 +50,6 @@ public class AppointmentController {
         User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
         object.setIdUser(user.getIdUser());
 
-        object.setAppointmentRequestDateTime(LocalDateTime.now());
         object.setStatus("Pendiente por aprobar");
         appointmentService.createAppointment(modelMapper.map(object, Appointment.class));
 
@@ -69,13 +70,6 @@ public class AppointmentController {
                     .build();
         }
 
-        for(AppointmentXUserDTO array : obj.getAppointmentDetails()) {
-            if (!appointmentXUserService.checkAllApointmentsForDoctors(array.getIdUser()))
-                return GeneralResponse.builder()
-                        .status(HttpStatus.CONFLICT)
-                        .message("El doctor ya participa en una consulta")
-                        .build();
-        }
         appointmentService.aproveAppointment(modelMapper.map(obj, Appointment.class));
         User patient = userService.findById(appointmentService.findAppointment(obj.getIdAppointment()).getUser().getIdUser());
         userService.changeRoles(patient, Collections.singletonList("PATN"));
@@ -85,9 +79,30 @@ public class AppointmentController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('ASSISTANT')")
+    @PostMapping("/reject/{id}")
+    public ResponseEntity<GeneralResponse> rejectAppointment(@PathVariable UUID id) throws Exception {
+        Appointment appointment = appointmentService.findAppointment(id);
+
+        if (appointment == null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .message("Solicitud de cita no encontrada")
+                    .build();
+        }
+
+        appointmentService.rejectAppointment(appointment);
+
+        return GeneralResponse.builder()
+                .message("Solicitud de cita rechazada correctamente")
+                .build();
+    }
+
     @PreAuthorize("hasAnyRole('PATIENT')")
     @GetMapping("/own")
-    public ResponseEntity<GeneralResponse> getOwn() throws Exception{
+    public ResponseEntity<GeneralResponse> getOwn(
+            @RequestParam(required = false) String status
+            ) throws Exception{
         User patient = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
 
         List<AppointmentSolicitudeDTO> appointmentList =
@@ -97,8 +112,45 @@ public class AppointmentController {
                         .map(a -> modelMapper.map(a, AppointmentSolicitudeDTO.class))
                         .toList();
 
-        return GeneralResponse.builder().message("Success").data(appointmentList).build();
+        if (status == null) {
+            return GeneralResponse.builder()
+                    .message("Success")
+                    .data(appointmentList)
+                    .build();
+        }
+
+        return GeneralResponse.builder()
+                .message("Success")
+                .data(
+                        appointmentList.stream()
+                                .filter(ap -> ap.getStatus().equals(status))
+                                .toList()
+                )
+                .build();
+
     }
+
+    @PreAuthorize("hasAnyRole('ASSISTANT')")
+    @GetMapping("/pending")
+    public ResponseEntity<GeneralResponse> getPending() {
+        List<Appointment> appointments = appointmentService.readAllAppointmentsByStatus("Pendiente por aprobar");
+
+        return GeneralResponse.builder()
+                .data(appointments)
+                .build();
+    }
+
+    @GetMapping("/all-to-prescript")
+    public ResponseEntity<GeneralResponse> getAllValids() {
+        List<Appointment> appointments = appointmentService.readAllAppointments().stream()
+                .filter(a -> a.getStatus().equals("Pendiente de ejecución") || a.getStatus().equals("En ejecución"))
+                .toList();
+
+        return GeneralResponse.builder()
+                .data(appointments)
+                .build();
+    }
+
 
     @PreAuthorize("hasAnyRole('DOCTOR')")
     @PostMapping("/finish")
@@ -115,5 +167,17 @@ public class AppointmentController {
             return GeneralResponse.builder().message("Success").build();
         }
         else return GeneralResponse.builder().status(HttpStatus.UNAUTHORIZED).message("Este doctor no tiene la autorización").build();
+    }
+
+    @PreAuthorize("hasAnyRole('ASSISTANT', 'DOCTOR')")
+    @GetMapping("/{id}")
+    public ResponseEntity<GeneralResponse> getAppointmentById(@PathVariable UUID id){
+        Appointment appointment = appointmentService.findAppointment(id);
+
+        if (appointment == null) return GeneralResponse.builder().status(HttpStatus.NOT_FOUND).build();
+
+        return GeneralResponse.builder()
+                .data(appointment)
+                .build();
     }
 }
