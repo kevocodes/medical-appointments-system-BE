@@ -207,4 +207,17 @@ public class UserController {
                 .data(patients)
                 .build();
     }
+
+    @GetMapping("/doctors")
+    public ResponseEntity<GeneralResponse> getDoctorsResponse() {
+        List<User> users = userService.findAll();
+
+        List<User> patients = users.stream()
+                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getId().equals("DCTR")))
+                .toList();
+
+        return GeneralResponse.builder()
+                .data(patients)
+                .build();
+    }
 }

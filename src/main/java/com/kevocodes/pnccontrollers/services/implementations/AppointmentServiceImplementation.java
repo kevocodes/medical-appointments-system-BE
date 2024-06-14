@@ -60,8 +60,18 @@ public class AppointmentServiceImplementation implements AppointmentService{
 
     @Override
     public List<Appointment> readAllAppointments() {
-        // TODO Auto-generated method stub
         return repository.findAll();
+    }
+
+    @Override
+    public List<Appointment> readAllAppointmentsByStatus(String status) {
+        return repository.getAllByStatus(status);
+    }
+
+    @Override
+    public void rejectAppointment(Appointment obj) throws Exception {
+        obj.setStatus("Rechazada");
+        repository.save(obj);
     }
 
 }

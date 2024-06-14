@@ -2,6 +2,7 @@ package com.kevocodes.pnccontrollers.domain.dtos;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -33,4 +34,7 @@ public class AppointmentSolicitudeDTO {
 
     private LocalDateTime appointmentRealizationDateTime;
 
+    private LocalDateTime appointmentRequestDateTime;
+
+    private LocalDateTime appointmentEndDateTime;
 }

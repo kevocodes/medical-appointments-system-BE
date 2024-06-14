@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/clinic")
 @RequiredArgsConstructor
+@CrossOrigin
 public class ClinicController {
 
     @Qualifier("defaultMapper")
