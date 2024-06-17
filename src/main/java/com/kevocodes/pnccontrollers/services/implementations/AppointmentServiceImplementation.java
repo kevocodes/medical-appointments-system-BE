@@ -74,4 +74,16 @@ public class AppointmentServiceImplementation implements AppointmentService{
         repository.save(obj);
     }
 
+    @Override
+    public void cancelAppointment(Appointment obj) throws Exception {
+        obj.setStatus("Cancelada");
+        repository.save(obj);
+    }
+
+    @Override
+    public void executeAppointment(Appointment obj) throws Exception {
+        obj.setStatus("En ejecución");
+        repository.save(obj);
+    }
+
 }

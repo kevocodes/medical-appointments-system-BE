@@ -3,6 +3,7 @@ package com.kevocodes.pnccontrollers.domain.entities;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.validator.constraints.Length;
@@ -25,6 +26,7 @@ public class Prescription {
     @JoinColumn(name = "id_appointment", nullable = false, foreignKey = @ForeignKey(name = "FK_PRESCRIPTION_APPOINTMENT"))
     private Appointment appointment;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", timezone = "UTC")
     @Column(nullable = false)
     private LocalDateTime prescriptionEndLocalDateTime;
 

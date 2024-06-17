@@ -5,6 +5,7 @@ import java.util.UUID;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
+import com.kevocodes.pnccontrollers.domain.entities.Record;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
@@ -44,28 +45,34 @@ public class ClinicController {
         List<AppointmentXUser> axuList = axuService.getAllAppointmentsForDoctorByDate(doctor.getIdUser(), _localDate);
 
         List<ClinicResponseDTO> clinicResponse = new ArrayList<>();
-        List<String> doctorsNames = new ArrayList<>();
 
         for (AppointmentXUser axu : axuList) {
+            List<String> doctorsNames = new ArrayList<>();
+
             List<AppointmentXUser> allAxuList = axuService
                     .getAllByAppointmentId(axu.getAppointment().getIdAppointment());
             ClinicResponseDTO clinicResponseDTO = new ClinicResponseDTO();
-            clinicResponseDTO.setIdAppointment(axu.getAppointment().getIdAppointment());
+            clinicResponseDTO.setAppointment(axu.getAppointment());
+
+
+            List<Record> records = recordService.getAllRecordByUserId(axu.getAppointment().getUser());
+
 
             clinicResponseDTO.setRecord(
-                    recordService.getAllRecordByUserId(axu.getUser())
-                            .stream()
-                            .map(a -> new RecordDTO(axu.getUser().getUsername(), a.getReason()))
-                            .toList());
+                        records .stream()
+                                .map(Record::getReason)
+                                .toList()
+                    );
 
             for (AppointmentXUser auxiliarAxu : allAxuList) {
-                doctorsNames.add(auxiliarAxu.getUser().getUsername());
-
+                doctorsNames.add(auxiliarAxu.getUser().getUsername() + " - " + auxiliarAxu.getSpecialty().getSpecialtyName());
             }
-            clinicResponse.add(clinicResponseDTO);
-            doctorsNames.clear();
 
+
+            clinicResponseDTO.setDoctors(doctorsNames);
+            clinicResponse.add(clinicResponseDTO);
         }
+
         return new GeneralResponse.Builder()
                 .data(clinicResponse)
                 .build();

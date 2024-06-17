@@ -49,7 +49,7 @@ public class AppointmentController {
     public ResponseEntity<GeneralResponse> createAppointment(@RequestBody @Valid AppointmentRequestDTO object){
         User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
         object.setIdUser(user.getIdUser());
-
+        System.out.println(object.getAppointmentRequestDateTime());
         object.setStatus("Pendiente por aprobar");
         appointmentService.createAppointment(modelMapper.map(object, Appointment.class));
 
@@ -72,7 +72,7 @@ public class AppointmentController {
 
         appointmentService.aproveAppointment(modelMapper.map(obj, Appointment.class));
         User patient = userService.findById(appointmentService.findAppointment(obj.getIdAppointment()).getUser().getIdUser());
-        userService.changeRoles(patient, Collections.singletonList("PATN"));
+        userService.setPatientRole(patient);
         return GeneralResponse.builder()
                 .status(HttpStatus.OK)
                 .message("Success")
@@ -97,6 +97,46 @@ public class AppointmentController {
                 .message("Solicitud de cita rechazada correctamente")
                 .build();
     }
+
+    @PreAuthorize("hasAnyRole('PATIENT')")
+    @PostMapping("/cancel/{id}")
+    public ResponseEntity<GeneralResponse> cancelAppointment(@PathVariable UUID id) throws Exception {
+        Appointment appointment = appointmentService.findAppointment(id);
+
+        if (appointment == null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .message("Solicitud de cita no encontrada")
+                    .build();
+        }
+
+        appointmentService.cancelAppointment(appointment);
+
+        return GeneralResponse.builder()
+                .message("Solicitud de cita cancelada correctamente")
+                .build();
+    }
+
+    @PreAuthorize("hasAnyRole('DOCTOR')")
+    @PostMapping("/execute/{id}")
+    public ResponseEntity<GeneralResponse> executeAppointment(@PathVariable UUID id) throws Exception {
+        Appointment appointment = appointmentService.findAppointment(id);
+
+        if (appointment == null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .message("Solicitud de cita no encontrada")
+                    .build();
+        }
+
+        appointmentService.executeAppointment(appointment);
+
+        return GeneralResponse.builder()
+                .message("Cita puesta en ejecución")
+                .build();
+    }
+
+
 
     @PreAuthorize("hasAnyRole('PATIENT')")
     @GetMapping("/own")
@@ -140,28 +180,34 @@ public class AppointmentController {
                 .build();
     }
 
-    @GetMapping("/all-to-prescript")
-    public ResponseEntity<GeneralResponse> getAllValids() {
-        List<Appointment> appointments = appointmentService.readAllAppointments().stream()
-                .filter(a -> a.getStatus().equals("Pendiente de ejecución") || a.getStatus().equals("En ejecución"))
-                .toList();
-
-        return GeneralResponse.builder()
-                .data(appointments)
-                .build();
-    }
-
-
     @PreAuthorize("hasAnyRole('DOCTOR')")
     @PostMapping("/finish")
     public ResponseEntity<GeneralResponse> finishAppointment(@RequestBody @Valid AppointmentFinishDTO obj){
+        Appointment appointmentToValidate = appointmentService.findAppointment(obj.getIdAppointment());
+
+        if (appointmentToValidate == null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .message("Cita no encontrada")
+                    .build();
+        }
+
+        if (appointmentToValidate.getStatus().equals("Finalizada")) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.CONFLICT)
+                    .message("La cita ya ha finalizado")
+                    .build();
+        }
+
         User doctor = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
 
         List<AppointmentXUser> list = appointmentXUserService.getAllAppointmentsForDoctors(doctor.getIdUser());
 
+        System.out.println(LocalDateTime.now());
+
         if(list.stream().anyMatch(AXU -> AXU.getUser().getIdUser().equals(doctor.getIdUser()))){
             Appointment appointment = appointmentService.findAppointment(obj.getIdAppointment());
-            appointment.setAppointmentEndDateTime(obj.getAppointmentEndDateTime());
+            appointment.setAppointmentEndDateTime(LocalDateTime.now());
             appointment.setStatus("Finalizada");
             appointmentService.createAppointment(appointment);
             return GeneralResponse.builder().message("Success").build();

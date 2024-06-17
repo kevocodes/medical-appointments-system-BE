@@ -2,6 +2,7 @@ package com.kevocodes.pnccontrollers.controllers;
 
 import com.kevocodes.pnccontrollers.domain.dtos.*;
 import com.kevocodes.pnccontrollers.domain.entities.User;
+import com.kevocodes.pnccontrollers.services.RecordService;
 import com.kevocodes.pnccontrollers.services.UserService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -20,9 +21,11 @@ import java.util.UUID;
 @RequestMapping("/api/users")
 public class UserController {
     private final UserService userService;
+    private final RecordService recordService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, RecordService recordService) {
         this.userService = userService;
+        this.recordService = recordService;
     }
 
     @GetMapping("/whoami")
@@ -195,6 +198,23 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('DOCTOR')")
+    @GetMapping("/record/{userId}")
+    public ResponseEntity<GeneralResponse> getpatientRecords(@PathVariable UUID userId) {
+        User user = userService.findById(userId);
+
+        if (user == null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .message("User not found")
+                    .build();
+        }
+
+        return GeneralResponse.builder()
+                .data(recordService.getAllRecordByUserId(user))
+                .build();
+    }
+
     @GetMapping("/patients")
     public ResponseEntity<GeneralResponse> getPatientsResponse() {
         List<User> users = userService.findAll();
@@ -218,6 +238,35 @@ public class UserController {
 
         return GeneralResponse.builder()
                 .data(patients)
+                .build();
+    }
+
+    @GetMapping("/doctors-and-assistants")
+    public ResponseEntity<GeneralResponse> getDoctorsAndAssistantsResponse() {
+        List<User> users = userService.getDoctorsAndAssistants();
+
+        return GeneralResponse.builder()
+                .data(users)
+                .build();
+    }
+
+    @PreAuthorize("hasAnyRole('SYSADMIN')")
+    @PostMapping("/create-doctor-or-assistant")
+    public ResponseEntity<GeneralResponse> createDoctorOrAssistant(@RequestBody @Valid CreateDoctorOrAssistantDTO info) {
+        User user = userService.findByUsernameOrEmail(info.getUsername(), info.getEmail());
+
+        if (user != null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.CONFLICT)
+                    .message("User already exists")
+                    .build();
+        }
+
+        userService.createDoctorOrAssistant(info);
+
+        return GeneralResponse.builder()
+                .status(HttpStatus.CREATED)
+                .message("Doctor or assistant created successfully")
                 .build();
     }
 }
