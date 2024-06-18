@@ -55,6 +55,7 @@ public class DoctorAvailabilityServiceImplementation implements DoctorAvailabili
 
             // Asegurarse de que hay al menos 15 minutos de descanso entre citas
             existingEnd = existingEnd.plusMinutes(15);
+            existingStart = existingStart.minusMinutes(15);
 
             if (startTime.isBefore(existingEnd) && endTime.isAfter(existingStart)) {
                 return false; // Existe una superposición, el doctor no está disponible
