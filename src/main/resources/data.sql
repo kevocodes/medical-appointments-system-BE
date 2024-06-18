@@ -1,22 +1,20 @@
-INSERT INTO "sec01_categories" VALUES ('CT_AVR', 'Aventura') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_categories" VALUES ('CT_TRR', 'Terror') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_categories" VALUES ('CT_ACC', 'Acción') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_categories" VALUES ('CT_CYF', 'Ciencia Ficcón') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_categories" VALUES ('CT_FNT', 'Fantasía') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_categories" VALUES ('CT_MST', 'Misterio') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_categories" VALUES ('CT_SUS', 'Suspenso') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_categories" VALUES ('CT_DRM', 'Drama') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_categories" VALUES ('CT_DOC', 'Documentación') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_categories" VALUES ('CT_SCS', 'Ciencia') ON CONFLICT (code) DO UPDATE set "name" = excluded."name";
+ALTER TABLE public."token" ALTER COLUMN active SET DEFAULT true;
+ALTER TABLE public."token" ALTER COLUMN "timestamp" SET DEFAULT CURRENT_TIMESTAMP;
 
-ALTER TABLE public."sec01_users" ALTER COLUMN active SET DEFAULT true;
+INSERT INTO "role" VALUES ('USER', 'user') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
+INSERT INTO "role" VALUES ('DCTR', 'doctor') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
+INSERT INTO "role" VALUES ('ASST', 'assistant') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
+INSERT INTO "role" VALUES ('SUDO', 'sysadmin') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
+INSERT INTO "role" VALUES ('PATN', 'patient') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
 
-ALTER TABLE public."sec01_tokens" ALTER COLUMN active SET DEFAULT true;
-ALTER TABLE public."sec01_tokens" ALTER COLUMN "timestamp" SET DEFAULT CURRENT_TIMESTAMP;
+INSERT INTO "specialty" VALUES ('PEDT', 'Pediatría') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('OTRR', 'Otorrinolaringología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('OPTM', 'Optometría') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('CRDG', 'Cardiología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('DRTG', 'Dermatología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('NEUR', 'Neurología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('GAST', 'Gastroenterología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('ENDC', 'Endocrinología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('TROR', 'Traumatología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('PSIQ', 'Psiquiatría') ON CONFLICT DO NOTHING;
 
-INSERT INTO "sec01_roles" VALUES ('USER', 'user') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_roles" VALUES ('LBRN', 'librarian') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
-INSERT INTO "sec01_roles" VALUES ('SUDO', 'sysadmin') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
--- INSERT INTO "sec01_roles" VALUES (̈́'USER','user') ON CONFLICT  (id) DO UPDATE SET "name" = excluded."name";
--- INSERT INTO "sec01_roles" VALUES (̈́'LBRN','librarian') ON CONFLICT  (id) DO UPDATE SET "name" = excluded."name";
--- INSERT INTO "sec01_roles" VALUES (̈́'SUDO','sysadmin') ON CONFLICT  (id) DO UPDATE SET "name" = excluded."name";
