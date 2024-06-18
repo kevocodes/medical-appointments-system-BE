@@ -45,6 +45,7 @@ public class AppointmentController {
     @Qualifier("defaultMapper")
     private final ModelMapper modelMapper;
 
+    @PreAuthorize("hasAnyRole('USER')")
     @PostMapping("/request")
     public ResponseEntity<GeneralResponse> createAppointment(@RequestBody @Valid AppointmentRequestDTO object){
         User user = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
@@ -202,8 +203,6 @@ public class AppointmentController {
         User doctor = userService.findByIdentifier(GetAuthenticatedUserNameHelper.getUserName());
 
         List<AppointmentXUser> list = appointmentXUserService.getAllAppointmentsForDoctors(doctor.getIdUser());
-
-        System.out.println(LocalDateTime.now());
 
         if(list.stream().anyMatch(AXU -> AXU.getUser().getIdUser().equals(doctor.getIdUser()))){
             Appointment appointment = appointmentService.findAppointment(obj.getIdAppointment());

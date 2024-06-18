@@ -9,6 +9,7 @@ import com.kevocodes.pnccontrollers.domain.entities.Record;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.kevocodes.pnccontrollers.domain.dtos.*;
@@ -36,6 +37,7 @@ public class ClinicController {
 
     private final RecordService recordService;
 
+    @PreAuthorize("hasAnyRole('DOCTOR')")
     @GetMapping("/schedule")
     public ResponseEntity<GeneralResponse> getDoctorSchedule(@RequestParam("localDate") String localDate) {
         LocalDate _localDate = LocalDate.parse(localDate);
@@ -78,6 +80,7 @@ public class ClinicController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('DOCTOR')")
     @GetMapping("/prescriptions/{user_id}")
     public ResponseEntity<GeneralResponse> getPrescriptionByUserId(@PathVariable("user_id") UUID idUser) {
         List<PrescriptionDTO> prescriptionList = prescriptionService
@@ -91,6 +94,7 @@ public class ClinicController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('DOCTOR')")
     @PostMapping("/prescriptions")
     public ResponseEntity<GeneralResponse> createPrescriptions(@RequestBody @Valid NewPrescriptionDTO object)
             throws Exception {

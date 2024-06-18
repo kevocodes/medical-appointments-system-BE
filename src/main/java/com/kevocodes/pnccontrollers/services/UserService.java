@@ -39,5 +39,4 @@ public interface UserService {
     //Record methods
     void createRecord(User user, String reason);
     List<Record> findRecordsByDateRangeAndUser(User user, LocalDateTime start, LocalDateTime end);
-
 }

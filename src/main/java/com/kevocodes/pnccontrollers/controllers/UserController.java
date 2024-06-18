@@ -2,6 +2,7 @@ package com.kevocodes.pnccontrollers.controllers;
 
 import com.kevocodes.pnccontrollers.domain.dtos.*;
 import com.kevocodes.pnccontrollers.domain.entities.User;
+import com.kevocodes.pnccontrollers.services.DoctorAvailabilityService;
 import com.kevocodes.pnccontrollers.services.RecordService;
 import com.kevocodes.pnccontrollers.services.UserService;
 import jakarta.validation.Valid;
@@ -22,10 +23,12 @@ import java.util.UUID;
 public class UserController {
     private final UserService userService;
     private final RecordService recordService;
+    private final DoctorAvailabilityService doctorAvailabilityService;
 
-    public UserController(UserService userService, RecordService recordService) {
+    public UserController(UserService userService, RecordService recordService, DoctorAvailabilityService doctorAvailabilityService) {
         this.userService = userService;
         this.recordService = recordService;
+        this.doctorAvailabilityService = doctorAvailabilityService;
     }
 
     @GetMapping("/whoami")
@@ -44,6 +47,7 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('SYSADMIN')")
     @GetMapping("/")
     public ResponseEntity<GeneralResponse> findAll() {
         List<User> users = userService.findAll();
@@ -72,6 +76,7 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('SYSADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<GeneralResponse> delete(@PathVariable UUID id) {
         User user = userService.findById(id);
@@ -86,66 +91,6 @@ public class UserController {
 
         return GeneralResponse.builder()
                 .message("User deactivated!")
-                .build();
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<GeneralResponse> updateUserInfo(@PathVariable UUID id, @RequestBody @Valid UpdateUserInfoDTO info) {
-        // Verify if user exists
-        User user = userService.findById(id);
-
-        if (user == null) {
-            return GeneralResponse.builder()
-                    .status(HttpStatus.NOT_FOUND)
-                    .build();
-        }
-
-        // Validate if the new email is already exists
-        User userByEmail = userService.findByIdentifier(info.getEmail());
-        if (userByEmail != null && !userByEmail.getIdUser().equals(id)) {
-            return GeneralResponse.builder()
-                    .message("Email already exists")
-                    .status(HttpStatus.CONFLICT)
-                    .build();
-        }
-
-        // Validate if the new username already exists
-        User userByUsername = userService.findByIdentifier(info.getUsername());
-        if (userByUsername != null && !userByUsername.getIdUser().equals(id)) {
-            return GeneralResponse.builder()
-                    .message("Username already exists")
-                    .status(HttpStatus.CONFLICT)
-                    .build();
-        }
-
-        // If the new information is correct, update it
-        userService.updateUserInfo(user, info);
-
-        return GeneralResponse.builder()
-                .message("User information updated!")
-                .build();
-    }
-
-    @PatchMapping("/change-password/{id}")
-    public ResponseEntity<GeneralResponse> changePassword(@PathVariable UUID id, @RequestBody @Valid ChangeUserPasswordDTO info) {
-        User user = userService.findById(id);
-
-        if (user == null) {
-            return  GeneralResponse.builder()
-                    .status(HttpStatus.NOT_FOUND)
-                    .build();
-        };
-
-        if (!user.getPassword().equals(info.getOldPassword())) {
-            return  GeneralResponse.builder()
-                    .status(HttpStatus.NOT_FOUND)
-                    .build();
-        }
-
-        userService.changePassword(user, info.getNewPassword());
-
-        return GeneralResponse.builder()
-                .message("Password changed!")
                 .build();
     }
 
@@ -215,6 +160,7 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('DOCTOR', 'ASSISTANT')")
     @GetMapping("/patients")
     public ResponseEntity<GeneralResponse> getPatientsResponse() {
         List<User> users = userService.findAll();
@@ -228,19 +174,21 @@ public class UserController {
                 .build();
     }
 
-    @GetMapping("/doctors")
-    public ResponseEntity<GeneralResponse> getDoctorsResponse() {
-        List<User> users = userService.findAll();
-
-        List<User> patients = users.stream()
-                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getId().equals("DCTR")))
-                .toList();
+    @PreAuthorize("hasAnyRole('ASSISTANT')")
+    @GetMapping("/doctors-available")
+    public ResponseEntity<GeneralResponse> getDoctorsResponse(
+            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate
+    ) {
+        List<User> doctors = doctorAvailabilityService.getAvailableDoctors(startDate, endDate);
 
         return GeneralResponse.builder()
-                .data(patients)
+                .data(doctors)
                 .build();
     }
 
+
+    @PreAuthorize("hasAnyRole('SYSADMIN')")
     @GetMapping("/doctors-and-assistants")
     public ResponseEntity<GeneralResponse> getDoctorsAndAssistantsResponse() {
         List<User> users = userService.getDoctorsAndAssistants();
@@ -267,6 +215,67 @@ public class UserController {
         return GeneralResponse.builder()
                 .status(HttpStatus.CREATED)
                 .message("Doctor or assistant created successfully")
+                .build();
+    }
+
+    // WITHOUT USE ENDPOINTS
+    @PutMapping("/{id}")
+    public ResponseEntity<GeneralResponse> updateUserInfo(@PathVariable UUID id, @RequestBody @Valid UpdateUserInfoDTO info) {
+        // Verify if user exists
+        User user = userService.findById(id);
+
+        if (user == null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .build();
+        }
+
+        // Validate if the new email is already exists
+        User userByEmail = userService.findByIdentifier(info.getEmail());
+        if (userByEmail != null && !userByEmail.getIdUser().equals(id)) {
+            return GeneralResponse.builder()
+                    .message("Email already exists")
+                    .status(HttpStatus.CONFLICT)
+                    .build();
+        }
+
+        // Validate if the new username already exists
+        User userByUsername = userService.findByIdentifier(info.getUsername());
+        if (userByUsername != null && !userByUsername.getIdUser().equals(id)) {
+            return GeneralResponse.builder()
+                    .message("Username already exists")
+                    .status(HttpStatus.CONFLICT)
+                    .build();
+        }
+
+        // If the new information is correct, update it
+        userService.updateUserInfo(user, info);
+
+        return GeneralResponse.builder()
+                .message("User information updated!")
+                .build();
+    }
+
+    @PatchMapping("/change-password/{id}")
+    public ResponseEntity<GeneralResponse> changePassword(@PathVariable UUID id, @RequestBody @Valid ChangeUserPasswordDTO info) {
+        User user = userService.findById(id);
+
+        if (user == null) {
+            return  GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .build();
+        };
+
+        if (!user.getPassword().equals(info.getOldPassword())) {
+            return  GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .build();
+        }
+
+        userService.changePassword(user, info.getNewPassword());
+
+        return GeneralResponse.builder()
+                .message("Password changed!")
                 .build();
     }
 }
