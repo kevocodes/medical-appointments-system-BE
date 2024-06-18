@@ -2,6 +2,8 @@ package com.kevocodes.pnccontrollers.controllers;
 
 import com.kevocodes.pnccontrollers.domain.dtos.*;
 import com.kevocodes.pnccontrollers.domain.entities.User;
+import com.kevocodes.pnccontrollers.services.DoctorAvailabilityService;
+import com.kevocodes.pnccontrollers.services.RecordService;
 import com.kevocodes.pnccontrollers.services.UserService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -20,9 +22,13 @@ import java.util.UUID;
 @RequestMapping("/api/users")
 public class UserController {
     private final UserService userService;
+    private final RecordService recordService;
+    private final DoctorAvailabilityService doctorAvailabilityService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, RecordService recordService, DoctorAvailabilityService doctorAvailabilityService) {
         this.userService = userService;
+        this.recordService = recordService;
+        this.doctorAvailabilityService = doctorAvailabilityService;
     }
 
     @GetMapping("/whoami")
@@ -41,6 +47,7 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('SYSADMIN')")
     @GetMapping("/")
     public ResponseEntity<GeneralResponse> findAll() {
         List<User> users = userService.findAll();
@@ -69,6 +76,7 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('SYSADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<GeneralResponse> delete(@PathVariable UUID id) {
         User user = userService.findById(id);
@@ -86,6 +94,131 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('DOCTOR', 'ASSISTANT')")
+    @PostMapping("/record")
+    public ResponseEntity<GeneralResponse> createRecord(@RequestBody @Valid RecordDTO info) {
+        User user = userService.findByIdentifier(info.getIdentifier());
+
+        if (user == null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .message("User not found")
+                    .build();
+        }
+
+        if (user.getRoles().stream().noneMatch(r -> r.getId().equals("PATN"))) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.BAD_REQUEST)
+                    .message("User is not a patient")
+                    .build();
+        }
+
+        userService.createRecord(user, info.getReason());
+
+        return GeneralResponse.builder()
+                .message("Record created!")
+                .status(HttpStatus.CREATED)
+                .build();
+    }
+
+    @PreAuthorize("hasAnyRole('PATIENT')")
+    @GetMapping("/record")
+    public ResponseEntity<GeneralResponse> getRecords(
+            @AuthenticationPrincipal User user,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        if (startDate != null && endDate != null) {
+            if (startDate.isAfter(endDate)) {
+                return GeneralResponse.builder()
+                        .message("Start date must be before end date")
+                        .status(HttpStatus.BAD_REQUEST)
+                        .build();
+            }
+        }
+
+        return GeneralResponse.builder()
+                .message("Records")
+                .data(userService.findRecordsByDateRangeAndUser(user, startDate, endDate))
+                .build();
+    }
+
+    @PreAuthorize("hasAnyRole('DOCTOR')")
+    @GetMapping("/record/{userId}")
+    public ResponseEntity<GeneralResponse> getpatientRecords(@PathVariable UUID userId) {
+        User user = userService.findById(userId);
+
+        if (user == null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.NOT_FOUND)
+                    .message("User not found")
+                    .build();
+        }
+
+        return GeneralResponse.builder()
+                .data(recordService.getAllRecordByUserId(user))
+                .build();
+    }
+
+    @PreAuthorize("hasAnyRole('DOCTOR', 'ASSISTANT')")
+    @GetMapping("/patients")
+    public ResponseEntity<GeneralResponse> getPatientsResponse() {
+        List<User> users = userService.findAll();
+
+        List<User> patients = users.stream()
+                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getId().equals("PATN")))
+                .toList();
+
+        return GeneralResponse.builder()
+                .data(patients)
+                .build();
+    }
+
+    @PreAuthorize("hasAnyRole('ASSISTANT')")
+    @GetMapping("/doctors-available")
+    public ResponseEntity<GeneralResponse> getDoctorsResponse(
+            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate
+    ) {
+        List<User> doctors = doctorAvailabilityService.getAvailableDoctors(startDate, endDate);
+
+        return GeneralResponse.builder()
+                .data(doctors)
+                .build();
+    }
+
+
+    @PreAuthorize("hasAnyRole('SYSADMIN')")
+    @GetMapping("/doctors-and-assistants")
+    public ResponseEntity<GeneralResponse> getDoctorsAndAssistantsResponse() {
+        List<User> users = userService.getDoctorsAndAssistants();
+
+        return GeneralResponse.builder()
+                .data(users)
+                .build();
+    }
+
+    @PreAuthorize("hasAnyRole('SYSADMIN')")
+    @PostMapping("/create-doctor-or-assistant")
+    public ResponseEntity<GeneralResponse> createDoctorOrAssistant(@RequestBody @Valid CreateDoctorOrAssistantDTO info) {
+        User user = userService.findByUsernameOrEmail(info.getUsername(), info.getEmail());
+
+        if (user != null) {
+            return GeneralResponse.builder()
+                    .status(HttpStatus.CONFLICT)
+                    .message("User already exists")
+                    .build();
+        }
+
+        userService.createDoctorOrAssistant(info);
+
+        return GeneralResponse.builder()
+                .status(HttpStatus.CREATED)
+                .message("Doctor or assistant created successfully")
+                .build();
+    }
+
+    // WITHOUT USE ENDPOINTS
     @PutMapping("/{id}")
     public ResponseEntity<GeneralResponse> updateUserInfo(@PathVariable UUID id, @RequestBody @Valid UpdateUserInfoDTO info) {
         // Verify if user exists
@@ -143,81 +276,6 @@ public class UserController {
 
         return GeneralResponse.builder()
                 .message("Password changed!")
-                .build();
-    }
-
-    @PreAuthorize("hasAnyRole('DOCTOR', 'ASSISTANT')")
-    @PostMapping("/record")
-    public ResponseEntity<GeneralResponse> createRecord(@RequestBody @Valid RecordDTO info) {
-        User user = userService.findByIdentifier(info.getIdentifier());
-
-        if (user == null) {
-            return GeneralResponse.builder()
-                    .status(HttpStatus.NOT_FOUND)
-                    .message("User not found")
-                    .build();
-        }
-
-        if (user.getRoles().stream().noneMatch(r -> r.getId().equals("PATN"))) {
-            return GeneralResponse.builder()
-                    .status(HttpStatus.BAD_REQUEST)
-                    .message("User is not a patient")
-                    .build();
-        }
-
-        userService.createRecord(user, info.getReason());
-
-        return GeneralResponse.builder()
-                .message("Record created!")
-                .status(HttpStatus.CREATED)
-                .build();
-    }
-
-    @PreAuthorize("hasAnyRole('PATIENT')")
-    @GetMapping("/record")
-    public ResponseEntity<GeneralResponse> getRecords(
-            @AuthenticationPrincipal User user,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
-
-        if (startDate != null && endDate != null) {
-            if (startDate.isAfter(endDate)) {
-                return GeneralResponse.builder()
-                        .message("Start date must be before end date")
-                        .status(HttpStatus.BAD_REQUEST)
-                        .build();
-            }
-        }
-
-        return GeneralResponse.builder()
-                .message("Records")
-                .data(userService.findRecordsByDateRangeAndUser(user, startDate, endDate))
-                .build();
-    }
-
-    @GetMapping("/patients")
-    public ResponseEntity<GeneralResponse> getPatientsResponse() {
-        List<User> users = userService.findAll();
-
-        List<User> patients = users.stream()
-                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getId().equals("PATN")))
-                .toList();
-
-        return GeneralResponse.builder()
-                .data(patients)
-                .build();
-    }
-
-    @GetMapping("/doctors")
-    public ResponseEntity<GeneralResponse> getDoctorsResponse() {
-        List<User> users = userService.findAll();
-
-        List<User> patients = users.stream()
-                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getId().equals("DCTR")))
-                .toList();
-
-        return GeneralResponse.builder()
-                .data(patients)
                 .build();
     }
 }

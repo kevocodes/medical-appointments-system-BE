@@ -35,6 +35,7 @@ public class SpecialtyController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('ASSISTANT')")
     @GetMapping("/")
     public ResponseEntity<GeneralResponse> getAllSpecialties() throws Exception{
         List<Specialty> specialties = service.findAll();

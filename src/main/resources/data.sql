@@ -7,7 +7,14 @@ INSERT INTO "role" VALUES ('ASST', 'assistant') ON CONFLICT (id) DO UPDATE set "
 INSERT INTO "role" VALUES ('SUDO', 'sysadmin') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
 INSERT INTO "role" VALUES ('PATN', 'patient') ON CONFLICT (id) DO UPDATE set "name" = excluded."name";
 
-INSERT INTO "specialty" VALUES ('TEST', 'test specialty') ON CONFLICT DO NOTHING;
 INSERT INTO "specialty" VALUES ('PEDT', 'Pediatría') ON CONFLICT DO NOTHING;
 INSERT INTO "specialty" VALUES ('OTRR', 'Otorrinolaringología') ON CONFLICT DO NOTHING;
 INSERT INTO "specialty" VALUES ('OPTM', 'Optometría') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('CRDG', 'Cardiología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('DRTG', 'Dermatología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('NEUR', 'Neurología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('GAST', 'Gastroenterología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('ENDC', 'Endocrinología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('TROR', 'Traumatología') ON CONFLICT DO NOTHING;
+INSERT INTO "specialty" VALUES ('PSIQ', 'Psiquiatría') ON CONFLICT DO NOTHING;
+

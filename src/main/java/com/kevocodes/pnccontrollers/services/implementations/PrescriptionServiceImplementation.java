@@ -32,7 +32,6 @@ public class PrescriptionServiceImplementation implements PrescriptionService{
 
     @Override
     public List<Prescription> getPrescriptionByUserId(UUID idUser) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getPrescriptionByUserId'");
+        return repository.getPrescriptionsByUserId(idUser);
     }  
 }

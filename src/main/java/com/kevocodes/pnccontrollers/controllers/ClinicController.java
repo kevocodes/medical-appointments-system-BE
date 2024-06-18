@@ -5,9 +5,11 @@ import java.util.UUID;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
+import com.kevocodes.pnccontrollers.domain.entities.Record;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.kevocodes.pnccontrollers.domain.dtos.*;
@@ -35,6 +37,7 @@ public class ClinicController {
 
     private final RecordService recordService;
 
+    @PreAuthorize("hasAnyRole('DOCTOR')")
     @GetMapping("/schedule")
     public ResponseEntity<GeneralResponse> getDoctorSchedule(@RequestParam("localDate") String localDate) {
         LocalDate _localDate = LocalDate.parse(localDate);
@@ -44,33 +47,40 @@ public class ClinicController {
         List<AppointmentXUser> axuList = axuService.getAllAppointmentsForDoctorByDate(doctor.getIdUser(), _localDate);
 
         List<ClinicResponseDTO> clinicResponse = new ArrayList<>();
-        List<String> doctorsNames = new ArrayList<>();
 
         for (AppointmentXUser axu : axuList) {
+            List<String> doctorsNames = new ArrayList<>();
+
             List<AppointmentXUser> allAxuList = axuService
                     .getAllByAppointmentId(axu.getAppointment().getIdAppointment());
             ClinicResponseDTO clinicResponseDTO = new ClinicResponseDTO();
-            clinicResponseDTO.setIdAppointment(axu.getAppointment().getIdAppointment());
+            clinicResponseDTO.setAppointment(axu.getAppointment());
+
+
+            List<Record> records = recordService.getAllRecordByUserId(axu.getAppointment().getUser());
+
 
             clinicResponseDTO.setRecord(
-                    recordService.getAllRecordByUserId(axu.getUser())
-                            .stream()
-                            .map(a -> new RecordDTO(axu.getUser().getUsername(), a.getReason()))
-                            .toList());
+                        records .stream()
+                                .map(Record::getReason)
+                                .toList()
+                    );
 
             for (AppointmentXUser auxiliarAxu : allAxuList) {
-                doctorsNames.add(auxiliarAxu.getUser().getUsername());
-
+                doctorsNames.add(auxiliarAxu.getUser().getUsername() + " - " + auxiliarAxu.getSpecialty().getSpecialtyName());
             }
-            clinicResponse.add(clinicResponseDTO);
-            doctorsNames.clear();
 
+
+            clinicResponseDTO.setDoctors(doctorsNames);
+            clinicResponse.add(clinicResponseDTO);
         }
+
         return new GeneralResponse.Builder()
                 .data(clinicResponse)
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('DOCTOR')")
     @GetMapping("/prescriptions/{user_id}")
     public ResponseEntity<GeneralResponse> getPrescriptionByUserId(@PathVariable("user_id") UUID idUser) {
         List<PrescriptionDTO> prescriptionList = prescriptionService
@@ -84,6 +94,7 @@ public class ClinicController {
                 .build();
     }
 
+    @PreAuthorize("hasAnyRole('DOCTOR')")
     @PostMapping("/prescriptions")
     public ResponseEntity<GeneralResponse> createPrescriptions(@RequestBody @Valid NewPrescriptionDTO object)
             throws Exception {

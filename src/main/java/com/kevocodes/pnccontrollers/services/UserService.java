@@ -1,5 +1,6 @@
 package com.kevocodes.pnccontrollers.services;
 
+import com.kevocodes.pnccontrollers.domain.dtos.CreateDoctorOrAssistantDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.UpdateUserInfoDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.UserRegisterDTO;
 import com.kevocodes.pnccontrollers.domain.entities.Record;
@@ -16,6 +17,7 @@ public interface UserService {
     User findById(UUID id);
     List<User> findAll();
     void register(UserRegisterDTO info);
+    void createDoctorOrAssistant(CreateDoctorOrAssistantDTO info);
     boolean checkPassword(User user, String password);
     void changePassword(User user, String newPassword);
     void deleteUser(User user);
@@ -31,9 +33,10 @@ public interface UserService {
 
     //Roles methods
     void changeRoles(User user, List<String> roles);
+    void setPatientRole(User user);
+    List<User> getDoctorsAndAssistants();
 
     //Record methods
     void createRecord(User user, String reason);
     List<Record> findRecordsByDateRangeAndUser(User user, LocalDateTime start, LocalDateTime end);
-
 }

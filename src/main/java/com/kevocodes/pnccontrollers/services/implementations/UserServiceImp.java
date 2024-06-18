@@ -1,5 +1,6 @@
 package com.kevocodes.pnccontrollers.services.implementations;
 
+import com.kevocodes.pnccontrollers.domain.dtos.CreateDoctorOrAssistantDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.UpdateUserInfoDTO;
 import com.kevocodes.pnccontrollers.domain.dtos.UserRegisterDTO;
 import com.kevocodes.pnccontrollers.domain.entities.Record;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -48,7 +50,7 @@ public class UserServiceImp implements UserService {
 
     @Override
     public User findByIdentifier(String identifier) {
-        return userRepository.findByUsernameOrEmail(identifier, identifier).orElse(null);
+        return userRepository.findByUsernameOrEmail(identifier.toLowerCase(), identifier.toLowerCase()).orElse(null);
     }
 
     @Transactional(rollbackOn = Exception.class)
@@ -79,7 +81,7 @@ public class UserServiceImp implements UserService {
 
     @Override
     public User findByUsernameOrEmail(String username, String email) {
-        return userRepository.findByUsernameOrEmail(username, email).orElse(null);
+        return userRepository.findByUsernameOrEmail(username.toLowerCase(), email.toLowerCase()).orElse(null);
     }
 
     @Override
@@ -109,10 +111,24 @@ public class UserServiceImp implements UserService {
 
         List<Role> roles = getRoles(List.of("USER"));
 
-        user.setUsername(info.getUsername());
-        user.setEmail(info.getEmail());
+        user.setUsername(info.getUsername().toLowerCase());
+        user.setEmail(info.getEmail().toLowerCase());
         user.setPassword(passwordEncoder.encode(info.getPassword()));
         user.setRoles(roles);
+
+        userRepository.save(user);
+    }
+
+    @Override
+    public void createDoctorOrAssistant(CreateDoctorOrAssistantDTO info) {
+        User user = new User();
+
+        Role role = getRoleById(info.getRole());
+
+        user.setUsername(info.getUsername().toLowerCase());
+        user.setEmail(info.getEmail().toLowerCase());
+        user.setPassword(passwordEncoder.encode(info.getPassword()));
+        user.setRoles(List.of(role));
 
         userRepository.save(user);
     }
@@ -132,7 +148,12 @@ public class UserServiceImp implements UserService {
     @Transactional(rollbackOn = Exception.class)
     @Override
     public void deleteUser(User user) {
-        userRepository.delete(user);
+        Role userRole = getRoleById("USER");
+
+        user.getRoles().clear();
+        user.getRoles().add(userRole);
+
+        userRepository.save(user);
     }
 
     @Override
@@ -207,6 +228,26 @@ public class UserServiceImp implements UserService {
 
         userRepository.save(user);
     }
+
+    @Transactional(rollbackOn = Exception.class)
+    @Override
+    public void setPatientRole(User user) {
+        Role patientRole = getRoleById("PATN");
+
+        boolean roleExists = user.getRoles().stream().anyMatch(r -> r.getId().equals(patientRole.getId()));
+
+        if (!roleExists) {
+            user.getRoles().add(patientRole);
+        }
+
+        userRepository.save(user);
+    }
+
+    @Override
+    public List<User> getDoctorsAndAssistants() {
+        return userRepository.findByRoles(List.of("doctor", "assistant"));
+    }
+
 
     private Role getRoleById(String roleId) {
         return roleRepository.findById(roleId).orElse(null);

@@ -13,10 +13,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AppointmentFinishDTO {
-
     @NotNull
     private UUID idAppointment;
-
-    @NotNull
-    private LocalDateTime appointmentEndDateTime;
 }

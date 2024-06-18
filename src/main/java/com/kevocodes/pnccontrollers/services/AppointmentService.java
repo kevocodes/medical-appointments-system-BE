@@ -17,4 +17,6 @@ public interface AppointmentService {
     List<Appointment> readAllAppointments();
     List<Appointment> readAllAppointmentsByStatus(String status);
     void rejectAppointment(Appointment obj)throws Exception;
+    void cancelAppointment(Appointment obj)throws Exception;
+    void executeAppointment(Appointment obj)throws Exception;
 }

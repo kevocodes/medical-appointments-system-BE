@@ -43,7 +43,7 @@ public class DataInitializer {
         if (!existsSudoUser) {
             // Crea el usuario 'Sudobisudo'
             User sysUser = new User();
-            sysUser.setUsername("Sudobisudo");
+            sysUser.setUsername("sudobisudo");
             sysUser.setEmail("sysadmin@test.com");
             sysUser.setPassword(passwordEncoder.encode("sudosysadmin"));
             sysUser.setRoles(Collections.singletonList(sudoRole));
